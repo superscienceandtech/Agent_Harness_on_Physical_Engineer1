@@ -3,11 +3,14 @@
 নতুন কোনো Python package বা tool লাগবে না। Python 3.11 বা তার পরের version
 থাকলেই হবে।
 
-## একবারে সব local কাজ চালানো
+## একবারে সব local কাজ চালানো — সবচেয়ে সহজ পদ্ধতি
 
 1. File Explorer-এ `start -up project` folder খোলো।
-2. উপরের address bar-এ ক্লিক করে `powershell` লিখে Enter চাপো।
-3. PowerShell-এ এই command-টি লিখে Enter চাপো:
+2. `RUN_PROJECT` নামের file-টি খুঁজে double-click করো।
+3. কালো window-তে কাজ চলবে। শেষে ফলাফল পড়ে যেকোনো key চাপলে window বন্ধ হবে।
+
+যদি `RUN_PROJECT` file না দেখো বা double-click-এ না চলে, address bar-এ ক্লিক
+করে `powershell` লিখে Enter চাপো, তারপর এই command চালাও:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\run_all.ps1

@@ -56,7 +56,8 @@ Python installer and enable the PATH option.
 ## Run the local examples and checks
 
 To run all local examples, regression tests, evaluations, and the scaling
-profile in one PowerShell command:
+profile, double-click `RUN_PROJECT.bat` in File Explorer. You can also use this
+PowerShell command:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\run_all.ps1
