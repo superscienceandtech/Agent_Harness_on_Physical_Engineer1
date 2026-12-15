@@ -19,6 +19,9 @@ remote or shared with the rest of the team.
 - `tests/` — 23 standard-library regression cases.
 - `schemas/` — JSON Schemas for goal requests, plans, verification results, and
   completion responses.
+- `PULL_REQUEST.md` — prepared review summary, validation notes, and limits.
+- `START_HERE_BANGLA.md` and `run_all.ps1` — simple Windows run instructions
+  and one-command local workflow.
 
 ## Run locally
 
@@ -33,6 +36,12 @@ python .\evaluations\run_public_cases.py
 python .\evaluations\profile_scaling.py
 ```
 
+Or run all of the above with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_all.ps1
+```
+
 ## Integration boundary
 
 The team's actual runtime and verifier source code were not present in the
@@ -44,4 +53,3 @@ request, execution, and verification interfaces.
 The IPC cases are manually translated into action subtasks and checked by a
 small local simulator. They are not full PDDL parsing or a full IPC benchmark
 run. The timing figures are local microbenchmarks, not end-to-end runtime data.
-- PULL_REQUEST.md — prepared review summary, validation notes, and limits.

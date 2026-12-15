@@ -1,6 +1,4 @@
-# Agent Harness on Physical Engineer
-
-## Member 04 — Rini, Algorithms & Planning Engineer
+# Rini's PLE Vanguard planner
 
 Starter implementation for the **Algorithms & Planning Engineer** assignment.
 The screenshots assign Rini task decomposition, planning/execution strategies,
@@ -56,6 +54,15 @@ not recognized, close and reopen PowerShell; if it is still missing, rerun the
 Python installer and enable the PATH option.
 
 ## Run the local examples and checks
+
+To run all local examples, regression tests, evaluations, and the scaling
+profile in one PowerShell command:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_all.ps1
+```
+
+Rini's step-by-step Bangla instructions are in `START_HERE_BANGLA.md`.
 
 ```powershell
 python .\examples\basic_plan.py

@@ -13,6 +13,7 @@
   service contract example.
 - Add regression cases, manually translated Blocks-world evaluation cases,
   profiling output, and implementation documentation.
+- Add a one-command PowerShell runner and Bangla setup guide for Rini.
 
 ## Validation
 

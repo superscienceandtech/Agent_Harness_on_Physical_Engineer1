@@ -1,0 +1,29 @@
+# Rini — শুরু করার সহজ নির্দেশনা
+
+নতুন কোনো Python package বা tool লাগবে না। Python 3.11 বা তার পরের version
+থাকলেই হবে।
+
+## একবারে সব local কাজ চালানো
+
+1. File Explorer-এ `start -up project` folder খোলো।
+2. উপরের address bar-এ ক্লিক করে `powershell` লিখে Enter চাপো।
+3. PowerShell-এ এই command-টি লিখে Enter চাপো:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\run_all.ps1
+   ```
+
+Scriptটি examples, ২৩টি regression test, public-task evaluation এবং scaling
+profile চালাবে। কোনো ধাপে error হলে সেই ধাপের নামসহ থেমে যাবে। সব শেষ হলে
+`All local project steps finished.` দেখাবে।
+
+## শুধু planner demo চালাতে
+
+```powershell
+python .\examples\basic_plan.py
+```
+
+## GitHub-এর অবস্থা
+
+Planner code local-এ প্রস্তুত। Team repo-তে push করতে GitHub user `Rini-123`-এর
+write access দরকার। Access পাওয়ার আগে বারবার push চেষ্টা কোরো না।
