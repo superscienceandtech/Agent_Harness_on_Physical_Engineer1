@@ -20,6 +20,7 @@ remote or shared with the rest of the team.
 - `schemas/` — JSON Schemas for goal requests, plans, verification results, and
   completion responses.
 - `PULL_REQUEST.md` — prepared review summary, validation notes, and limits.
+- `STATUS.md` — milestone status, sharing blocker, and remaining integration work.
 - `START_HERE_BANGLA.md`, `RUN_PROJECT.bat`, and `run_all.ps1` — simple Windows
   run instructions and one-click/one-command local workflow.
 
