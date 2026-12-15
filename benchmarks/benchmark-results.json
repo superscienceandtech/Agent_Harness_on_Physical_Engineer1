@@ -1,0 +1,157 @@
+[
+  {
+    "name": "synthetic_continuous_beam_selection",
+    "result": {
+      "status": "OPTIMAL",
+      "variables": {
+        "width": 0.95,
+        "height": 0.1
+      },
+      "objective_value": 4.5,
+      "solver_name": "SciPy.linprog",
+      "solver_version": "1.16.1",
+      "runtime_seconds": 0.004173385000285634,
+      "parameters": {
+        "timeout_seconds": 30.0,
+        "tolerance": 1e-07
+      },
+      "diagnostics": {
+        "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "independent_objective": 4.5
+      },
+      "error": null,
+      "independent_validation": {
+        "valid": true,
+        "violations": [],
+        "residuals": {
+          "section_capacity": 0.0,
+          "height_limit": -2.4
+        },
+        "objective_value": 4.5
+      }
+    }
+  },
+  {
+    "name": "synthetic_infeasible_constraints",
+    "result": {
+      "status": "INFEASIBLE",
+      "variables": {},
+      "objective_value": null,
+      "solver_name": "SciPy.linprog",
+      "solver_version": "1.16.1",
+      "runtime_seconds": 0.001444272999833629,
+      "parameters": {
+        "timeout_seconds": 30.0,
+        "tolerance": 1e-07
+      },
+      "diagnostics": {
+        "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+      },
+      "error": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "independent_validation": null
+    }
+  },
+  {
+    "name": "synthetic_assignment",
+    "result": {
+      "status": "OPTIMAL",
+      "variables": {
+        "x_0_0": 0.0,
+        "x_0_1": 1.0,
+        "x_0_2": 0.0,
+        "x_1_0": 1.0,
+        "x_1_1": 0.0,
+        "x_1_2": 0.0,
+        "x_2_0": 0.0,
+        "x_2_1": 0.0,
+        "x_2_2": 1.0
+      },
+      "objective_value": 5.0,
+      "solver_name": "OR-Tools CP-SAT",
+      "solver_version": "9.14.6206",
+      "runtime_seconds": 0.012364956000055827,
+      "parameters": {
+        "max_time_in_seconds": 30.0
+      },
+      "diagnostics": {
+        "cp_sat_status": "OPTIMAL",
+        "selected": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "error": null,
+      "independent_validation": {
+        "valid": true,
+        "objective_value": 5.0
+      }
+    }
+  },
+  {
+    "name": "synthetic_resource_allocation",
+    "result": {
+      "status": "OPTIMAL",
+      "variables": {
+        "item_0": 0.0,
+        "item_1": 1.0,
+        "item_2": 1.0
+      },
+      "objective_value": 22.0,
+      "solver_name": "OR-Tools CP-SAT",
+      "solver_version": "9.14.6206",
+      "runtime_seconds": 0.002149208999981056,
+      "parameters": {
+        "max_time_in_seconds": 30.0
+      },
+      "diagnostics": {
+        "cp_sat_status": "OPTIMAL"
+      },
+      "error": null,
+      "independent_validation": {
+        "valid": true,
+        "used_weight": 5.0,
+        "capacity": 5.0,
+        "objective_value": 22.0
+      }
+    }
+  },
+  {
+    "name": "synthetic_single_machine_schedule",
+    "result": {
+      "status": "OPTIMAL",
+      "variables": {
+        "start_0": 3.0,
+        "end_0": 5.0,
+        "start_1": 5.0,
+        "end_1": 6.0,
+        "start_2": 0.0,
+        "end_2": 3.0
+      },
+      "objective_value": 6.0,
+      "solver_name": "OR-Tools CP-SAT",
+      "solver_version": "9.14.6206",
+      "runtime_seconds": 0.002289634000590013,
+      "parameters": {
+        "max_time_in_seconds": 30.0
+      },
+      "diagnostics": {
+        "cp_sat_status": "OPTIMAL"
+      },
+      "error": null,
+      "independent_validation": {
+        "valid": true,
+        "objective_value": 6.0
+      }
+    }
+  }
+]

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ple-constraint-optimization"
+version = "0.1.0"
+description = "Constraint optimization and validation module for the PLE engineering agent"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy==2.3.5",
+  "scipy==1.16.1",
+  "ortools==9.14.6206",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

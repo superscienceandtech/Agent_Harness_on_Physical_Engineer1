@@ -1,0 +1,4 @@
+numpy==2.3.5
+scipy==1.16.1
+ortools==9.14.6206
+pytest==9.0.2
