@@ -44,3 +44,4 @@ request, execution, and verification interfaces.
 The IPC cases are manually translated into action subtasks and checked by a
 small local simulator. They are not full PDDL parsing or a full IPC benchmark
 run. The timing figures are local microbenchmarks, not end-to-end runtime data.
+- PULL_REQUEST.md — prepared review summary, validation notes, and limits.

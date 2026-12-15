@@ -1,0 +1,32 @@
+# PR: Add Rini's planning engine baseline
+
+**Target repository:** `superscienceandtech/Agent_Harness_on_Physical_Engineer1`  
+**Target branch:** `feature/planner`
+
+## Summary
+
+- Add typed goal/task models, explicit task decomposition, dependency validation,
+  and a deterministic topological planner.
+- Add completion checks, bounded retries/replanning, and a callback-based
+  runtime adapter.
+- Add versioned JSON request/plan/verifier contracts, schemas, and an end-to-end
+  service contract example.
+- Add regression cases, manually translated Blocks-world evaluation cases,
+  profiling output, and implementation documentation.
+
+## Validation
+
+- 23 standard-library regression tests passed in the local project.
+- The service contract example was run and returned a successful completion
+  response for its verified first step.
+- Three manually translated IPC Blocks instances pass the included local
+  simulator; evaluation details are in `docs/evaluation_report.md`.
+
+## Limits and review points
+
+- The team's runtime and verifier source were not available. The adapter uses
+  callbacks and is not end-to-end integration with the team application.
+- The IPC cases are manually translated and are not a full PDDL parser or full
+  IPC benchmark run. Timing numbers are local microbenchmarks.
+- Please confirm the JSON contract and namespaced task IDs before wiring this
+  into the host runtime.
