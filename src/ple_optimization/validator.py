@@ -17,8 +17,13 @@ class ValidationResult:
 
 class IndependentValidator:
     def __init__(self, default_tolerance: float = 1e-7) -> None:
-        if default_tolerance < 0:
-            raise ValueError("Tolerance cannot be negative")
+        if (
+            isinstance(default_tolerance, bool)
+            or not isinstance(default_tolerance, (int, float))
+            or not math.isfinite(float(default_tolerance))
+            or default_tolerance < 0
+        ):
+            raise ValueError("Tolerance must be a finite, non-negative number")
         self.default_tolerance = default_tolerance
 
     def validate(
@@ -28,6 +33,18 @@ class IndependentValidator:
         tolerance: float | None = None,
     ) -> ValidationResult:
         tol = self.default_tolerance if tolerance is None else tolerance
+        if (
+            isinstance(tol, bool)
+            or not isinstance(tol, (int, float))
+            or not math.isfinite(float(tol))
+            or tol < 0
+        ):
+            return ValidationResult(
+                False,
+                ["Tolerance must be a finite, non-negative number"],
+                {},
+                None,
+            )
         violations: list[str] = []
         residuals: dict[str, float] = {}
 
@@ -43,6 +60,11 @@ class IndependentValidator:
         if missing:
             violations.append("Missing solution variables: " + ", ".join(sorted(missing)))
             return ValidationResult(False, violations, residuals, None)
+        unexpected = [name for name in solution if name not in model.variables]
+        if unexpected:
+            violations.append(
+                "Unexpected solution variables: " + ", ".join(sorted(unexpected))
+            )
 
         for name, variable in model.variables.items():
             value = solution[name]
@@ -72,7 +94,10 @@ class IndependentValidator:
                 )
             if variable.domain == VariableDomain.INTEGER and abs(value - round(value)) > tol:
                 violations.append(f"Variable '{name}'={value} is not integer")
-            if variable.domain == VariableDomain.BINARY and abs(value - round(value)) > tol:
+            if variable.domain == VariableDomain.BINARY and abs(value - round(value)) <= tol:
+                if abs(value) > tol and abs(value - 1.0) > tol:
+                    violations.append(f"Binary variable '{name}'={value} is not 0 or 1")
+            elif variable.domain == VariableDomain.BINARY:
                 violations.append(f"Binary variable '{name}'={value} is not binary")
 
         for constraint in model.constraints:

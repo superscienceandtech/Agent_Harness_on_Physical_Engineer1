@@ -63,3 +63,7 @@ output = IntegrationAdapter().solve(request_dict)
 ```
 
 The adapter contract is defined in `docs/ROLE_SCOPE.md`.
+
+Malformed requests are reported as `INVALID_INPUT`. Solver failures and
+unexpected exceptions are reported separately. Successful status values require
+independent validation.

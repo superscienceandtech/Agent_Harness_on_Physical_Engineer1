@@ -39,7 +39,12 @@ class OptimizationEngine:
         parameters: Mapping[str, object] | None = None,
     ) -> SolverResult:
         timeout = self.timeout_seconds if timeout_seconds is None else timeout_seconds
-        if timeout <= 0:
+        if (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or not np.isfinite(timeout)
+            or timeout <= 0
+        ):
             return SolverResult(
                 status=SolverStatus.INVALID_INPUT,
                 error="Timeout must be positive",
@@ -126,6 +131,14 @@ class OptimizationEngine:
 
         started = perf_counter()
         try:
+            requested_parameters = dict(parameters or {})
+            requested_parameters.pop("time_limit", None)
+            options = {
+                "disp": False,
+                "presolve": True,
+                **requested_parameters,
+                "time_limit": timeout,
+            }
             if has_integer:
                 result = milp(
                     c=c,
@@ -140,12 +153,7 @@ class OptimizationEngine:
                         if rows
                         else None
                     ),
-                    options={
-                        "disp": False,
-                        "presolve": True,
-                        "time_limit": timeout,
-                        **dict(parameters or {}),
-                    },
+                    options=options,
                 )
             else:
                 if rows:
@@ -172,24 +180,14 @@ class OptimizationEngine:
                         b_eq=np.array(beq) if beq else None,
                         bounds=list(zip(lower, upper)),
                         method="highs",
-                        options={
-                            "disp": False,
-                            "presolve": True,
-                            "time_limit": timeout,
-                            **dict(parameters or {}),
-                        },
+                        options=options,
                     )
                 else:
                     result = linprog(
                         c=c,
                         bounds=list(zip(lower, upper)),
                         method="highs",
-                        options={
-                            "disp": False,
-                            "presolve": True,
-                            "time_limit": timeout,
-                            **dict(parameters or {}),
-                        },
+                        options=options,
                     )
         except Exception as exc:
             runtime = perf_counter() - started
@@ -220,7 +218,7 @@ class OptimizationEngine:
                 elif result.status == 3:
                     status = SolverStatus.UNBOUNDED
                 elif result.status == 4:
-                    status = SolverStatus.TIMEOUT
+                    status = SolverStatus.UNKNOWN
                 elif "time" in message.lower() or "limit" in message.lower():
                     status = SolverStatus.TIMEOUT
             return SolverResult(
@@ -233,10 +231,7 @@ class OptimizationEngine:
                 error=message,
             )
 
-        if runtime >= timeout and not getattr(result, "success", False):
-            status = SolverStatus.TIMEOUT
-        else:
-            status = SolverStatus.OPTIMAL
+        status = SolverStatus.OPTIMAL
 
         solution = {
             name: float(result.x[index])

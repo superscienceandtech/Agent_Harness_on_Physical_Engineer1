@@ -13,11 +13,34 @@ class IntegrationAdapter:
     def __init__(self, timeout_seconds: float = 30.0) -> None:
         self.engine = OptimizationEngine(timeout_seconds=timeout_seconds)
 
-    def solve(self, request: dict[str, Any]) -> dict[str, Any]:
+    def solve(
+        self,
+        request: dict[str, Any],
+        *,
+        timeout_seconds: float | None = None,
+        parameters: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         try:
             model = model_from_dict(request)
-            result = self.engine.solve(model)
+            effective_timeout = timeout_seconds
+            if effective_timeout is None:
+                effective_timeout = request.get("timeout_seconds")
+            if effective_timeout is None:
+                effective_timeout = self.engine.timeout_seconds
+            effective_parameters = parameters
+            if effective_parameters is None:
+                effective_parameters = request.get("parameters")
+            result = self.engine.solve(
+                model,
+                timeout_seconds=effective_timeout,
+                parameters=effective_parameters,
+            )
             return result.to_dict()
+        except (ValueError, KeyError, TypeError) as exc:
+            return SolverResult(
+                status=SolverStatus.INVALID_INPUT,
+                error=f"{type(exc).__name__}: {exc}",
+            ).to_dict()
         except Exception as exc:
             return SolverResult(
                 status=SolverStatus.ERROR,

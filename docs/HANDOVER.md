@@ -43,3 +43,18 @@ The harness must:
 - Generic linear continuous and mixed-integer models use SciPy.
 - CP-SAT helpers support assignment, 0/1 allocation, and one-machine scheduling.
 - Direct engineering validation must use authorized formulas supplied by the team.
+
+## Stable dictionary request
+
+`IntegrationAdapter.solve(request)` accepts:
+
+- `name`: non-empty model name.
+- `variables`: mapping of variable names to domain, lower-bound, and upper-bound values.
+- `constraints`: list of named constraints with coefficients, sense, and RHS.
+- `objective`: coefficients, sense, and optional constant.
+- `timeout_seconds`: optional solver timeout.
+- `parameters`: optional solver-specific parameters.
+
+Malformed structure is returned as `INVALID_INPUT`. Unexpected exceptions are
+returned as `ERROR`. Timeout and parameter overrides do not change the result
+to success.

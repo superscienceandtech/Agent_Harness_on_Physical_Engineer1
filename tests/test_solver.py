@@ -1,4 +1,5 @@
 import pytest
+from types import SimpleNamespace
 
 from ple_optimization.model import (
     Constraint,
@@ -113,3 +114,31 @@ def test_unknown_variable_is_invalid():
     )
     result = OptimizationEngine().solve(model)
     assert result.status == SolverStatus.INVALID_INPUT
+
+
+@pytest.mark.parametrize(
+    ("scipy_status", "expected_status"),
+    [
+        (1, SolverStatus.TIMEOUT),
+        (2, SolverStatus.INFEASIBLE),
+        (3, SolverStatus.UNBOUNDED),
+        (4, SolverStatus.UNKNOWN),
+    ],
+)
+def test_scipy_status_mapping(monkeypatch, scipy_status, expected_status):
+    import ple_optimization.solver as solver_module
+
+    model = OptimizationModel(
+        name="mock_status",
+        variables={"x": Variable("x", lower_bound=0)},
+        objective=Objective({"x": 1.0}, "min"),
+    )
+    mock_result = SimpleNamespace(
+        success=False,
+        status=scipy_status,
+        message="mock solver status",
+    )
+    monkeypatch.setattr(solver_module, "linprog", lambda **kwargs: mock_result)
+
+    result = OptimizationEngine().solve(model)
+    assert result.status == expected_status

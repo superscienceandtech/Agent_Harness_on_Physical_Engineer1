@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from enum import Enum
+import math
 from typing import Mapping
 
 
@@ -21,17 +22,19 @@ class Variable:
     def __post_init__(self) -> None:
         if not self.name or not isinstance(self.name, str):
             raise ValueError("Variable name must be a non-empty string")
-        if not isinstance(self.lower_bound, (int, float)):
+        if isinstance(self.lower_bound, bool) or not isinstance(self.lower_bound, (int, float)):
             raise ValueError("Variable lower_bound must be numeric")
-        if isinstance(self.lower_bound, float) and self.lower_bound != self.lower_bound:
-            raise ValueError("Variable lower_bound cannot be NaN")
+        if not math.isfinite(float(self.lower_bound)):
+            raise ValueError("Variable lower_bound must be finite")
         if self.upper_bound is not None:
-            if not isinstance(self.upper_bound, (int, float)):
+            if isinstance(self.upper_bound, bool) or not isinstance(self.upper_bound, (int, float)):
                 raise ValueError("Variable upper_bound must be numeric")
-            if isinstance(self.upper_bound, float) and self.upper_bound != self.upper_bound:
-                raise ValueError("Variable upper_bound cannot be NaN")
+            if not math.isfinite(float(self.upper_bound)):
+                raise ValueError("Variable upper_bound must be finite")
             if self.upper_bound < self.lower_bound:
                 raise ValueError("Variable upper_bound cannot be below lower_bound")
+        if self.domain not in VariableDomain:
+            raise ValueError("Variable domain must be continuous, integer, or binary")
 
 
 @dataclass(frozen=True)
@@ -46,8 +49,17 @@ class Constraint:
             raise ValueError("Constraint name must be a non-empty string")
         if self.sense not in ("<=", "=", ">="):
             raise ValueError("Constraint sense must be <=, =, or >=")
-        if not isinstance(self.rhs, (int, float)):
+        if isinstance(self.rhs, bool) or not isinstance(self.rhs, (int, float)):
             raise ValueError("Constraint rhs must be numeric")
+        if not math.isfinite(float(self.rhs)):
+            raise ValueError("Constraint rhs must be finite")
+        for name, coefficient in self.coefficients.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("Constraint coefficient names must be non-empty strings")
+            if isinstance(coefficient, bool) or not isinstance(coefficient, (int, float)):
+                raise ValueError("Constraint coefficients must be numeric")
+            if not math.isfinite(float(coefficient)):
+                raise ValueError("Constraint coefficients must be finite")
 
 
 @dataclass(frozen=True)
@@ -59,8 +71,17 @@ class Objective:
     def __post_init__(self) -> None:
         if self.sense not in ("min", "max"):
             raise ValueError("Objective sense must be 'min' or 'max'")
-        if not isinstance(self.constant, (int, float)):
+        if isinstance(self.constant, bool) or not isinstance(self.constant, (int, float)):
             raise ValueError("Objective constant must be numeric")
+        if not math.isfinite(float(self.constant)):
+            raise ValueError("Objective constant must be finite")
+        for name, coefficient in self.coefficients.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("Objective coefficient names must be non-empty strings")
+            if isinstance(coefficient, bool) or not isinstance(coefficient, (int, float)):
+                raise ValueError("Objective coefficients must be numeric")
+            if not math.isfinite(float(coefficient)):
+                raise ValueError("Objective coefficients must be finite")
 
 
 @dataclass
@@ -78,13 +99,16 @@ class OptimizationModel:
             errors.append("At least one decision variable is required")
 
         for variable_name, variable in self.variables.items():
+            if not isinstance(variable_name, str) or not variable_name:
+                errors.append("Variable names must be non-empty strings")
             if variable.name != variable_name:
                 errors.append(
                     f"Variable key '{variable_name}' does not match variable name '{variable.name}'"
                 )
             if variable.domain == VariableDomain.BINARY:
-                if variable.lower_bound > 1 or (
-                    variable.upper_bound is not None and variable.upper_bound < 0
+                if variable.lower_bound < 0 or (
+                    variable.upper_bound is not None
+                    and (variable.upper_bound > 1 or variable.upper_bound < 0)
                 ):
                     errors.append(f"Binary variable '{variable_name}' has incompatible bounds")
         for constraint in self.constraints:

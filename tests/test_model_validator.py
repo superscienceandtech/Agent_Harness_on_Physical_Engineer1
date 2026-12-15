@@ -1,4 +1,5 @@
 import pytest
+import math
 
 from ple_optimization.model import (
     Constraint,
@@ -81,3 +82,38 @@ def test_unknown_variable_in_constraint_is_invalid():
         constraints=[Constraint("bad", {"z": 1.0}, "<=", 5.0)],
     )
     assert any("unknown variable 'z'" in error for error in model.validate_input())
+
+
+def test_binary_value_must_be_zero_or_one():
+    model = OptimizationModel(
+        name="binary",
+        variables={"b": Variable("b", VariableDomain.BINARY, 0, 1)},
+        objective=Objective({"b": 1.0}, "min"),
+    )
+    assert IndependentValidator().validate(model, {"b": 0.5}).valid is False
+
+
+def test_extra_solution_variable_is_rejected():
+    result = IndependentValidator().validate(
+        sample_model(),
+        {"x": 4.0, "y": 1.0, "unexpected": 1.0},
+    )
+    assert not result.valid
+    assert any("Unexpected solution variables" in item for item in result.violations)
+
+
+def test_negative_and_nonfinite_tolerances_are_rejected():
+    with pytest.raises(ValueError):
+        IndependentValidator(-1e-7)
+    result = IndependentValidator().validate(
+        sample_model(),
+        {"x": 4.0, "y": 1.0},
+        tolerance=math.inf,
+    )
+    assert not result.valid
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), True])
+def test_nonfinite_or_boolean_bounds_are_rejected(bad):
+    with pytest.raises(ValueError):
+        Variable("x", lower_bound=bad)

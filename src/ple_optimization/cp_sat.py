@@ -10,6 +10,41 @@ from .result import SolverResult, SolverStatus
 from .solver import ortools_version
 
 
+def _map_cp_status(
+    status: int,
+    solver: cp_model.CpSolver,
+    timeout_seconds: float,
+) -> SolverStatus:
+    if status == cp_model.OPTIMAL:
+        return SolverStatus.OPTIMAL
+    if status == cp_model.FEASIBLE:
+        return SolverStatus.FEASIBLE
+    if status == cp_model.INFEASIBLE:
+        return SolverStatus.INFEASIBLE
+    if status == cp_model.MODEL_INVALID:
+        return SolverStatus.INVALID_INPUT
+    if status == cp_model.UNKNOWN:
+        if solver.wall_time() >= timeout_seconds * 0.95:
+            return SolverStatus.TIMEOUT
+        return SolverStatus.UNKNOWN
+    return SolverStatus.UNKNOWN
+
+
+def _solver_error_result(
+    exc: Exception,
+    timeout_seconds: float,
+    started: float,
+) -> SolverResult:
+    return SolverResult(
+        status=SolverStatus.ERROR,
+        runtime_seconds=perf_counter() - started,
+        solver_name="OR-Tools CP-SAT",
+        solver_version=ortools_version(),
+        parameters={"max_time_in_seconds": timeout_seconds},
+        error=f"{type(exc).__name__}: {exc}",
+    )
+
+
 def solve_assignment(
     costs: list[list[float]],
     *,
@@ -35,6 +70,13 @@ def solve_assignment(
             solver_version=ortools_version(),
             error="Cost matrix must be rectangular",
         )
+    if len(costs) != len(costs[0]):
+        return SolverResult(
+            status=SolverStatus.INVALID_INPUT,
+            solver_name="OR-Tools CP-SAT",
+            solver_version=ortools_version(),
+            error="Assignment requires a square cost matrix",
+        )
     if timeout_seconds <= 0:
         return SolverResult(
             status=SolverStatus.INVALID_INPUT,
@@ -45,7 +87,13 @@ def solve_assignment(
 
     for row in costs:
         for cost in row:
-            if not isinstance(cost, (int, float)) or cost != cost or cost == float("inf"):
+            if (
+                isinstance(cost, bool)
+                or not isinstance(cost, (int, float))
+                or cost != cost
+                or cost == float("inf")
+                or cost == float("-inf")
+            ):
                 return SolverResult(
                     status=SolverStatus.INVALID_INPUT,
                     solver_name="OR-Tools CP-SAT",
@@ -84,22 +132,13 @@ def solve_assignment(
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = timeout_seconds
     started = perf_counter()
-    status = solver.solve(model)
+    try:
+        status = solver.solve(model)
+    except Exception as exc:
+        return _solver_error_result(exc, timeout_seconds, started)
     runtime = perf_counter() - started
     parameters = {"max_time_in_seconds": timeout_seconds}
-
-    if status == cp_model.OPTIMAL:
-        result_status = SolverStatus.OPTIMAL
-    elif status == cp_model.FEASIBLE:
-        result_status = SolverStatus.FEASIBLE
-    elif status == cp_model.INFEASIBLE:
-        result_status = SolverStatus.INFEASIBLE
-    elif status == cp_model.UNKNOWN:
-        result_status = SolverStatus.TIMEOUT
-        if solver.wall_time() < timeout_seconds:
-            result_status = SolverStatus.UNKNOWN
-    else:
-        result_status = SolverStatus.UNKNOWN
+    result_status = _map_cp_status(status, solver, timeout_seconds)
 
     if result_status not in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE):
         return SolverResult(
@@ -109,6 +148,11 @@ def solve_assignment(
             solver_version=ortools_version(),
             parameters=parameters,
             diagnostics={"cp_sat_status": solver.status_name(status)},
+            error=(
+                "CP-SAT reported MODEL_INVALID"
+                if result_status == SolverStatus.INVALID_INPUT
+                else None
+            ),
         )
 
     variables: dict[str, float] = {}
@@ -192,8 +236,11 @@ def solve_resource_allocation(
             error="Capacity and timeout must be positive",
         )
     if any(
-        not isinstance(number, (int, float))
-        or not float("-inf") < float(number) < float("inf")
+        isinstance(number, bool)
+        or not isinstance(number, (int, float))
+        or number != number
+        or number == float("-inf")
+        or number == float("inf")
         or number < 0
         for number in values + weights + [capacity]
     ):
@@ -222,19 +269,12 @@ def solve_resource_allocation(
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = timeout_seconds
     started = perf_counter()
-    status = solver.solve(model)
+    try:
+        status = solver.solve(model)
+    except Exception as exc:
+        return _solver_error_result(exc, timeout_seconds, started)
     runtime = perf_counter() - started
-
-    if status == cp_model.OPTIMAL:
-        result_status = SolverStatus.OPTIMAL
-    elif status == cp_model.FEASIBLE:
-        result_status = SolverStatus.FEASIBLE
-    elif status == cp_model.UNKNOWN:
-        result_status = SolverStatus.TIMEOUT
-    elif status == cp_model.INFEASIBLE:
-        result_status = SolverStatus.INFEASIBLE
-    else:
-        result_status = SolverStatus.UNKNOWN
+    result_status = _map_cp_status(status, solver, timeout_seconds)
 
     if result_status not in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE):
         return SolverResult(
@@ -244,12 +284,27 @@ def solve_resource_allocation(
             solver_version=ortools_version(),
             parameters={"max_time_in_seconds": timeout_seconds},
             diagnostics={"cp_sat_status": solver.status_name(status)},
+            error=(
+                "CP-SAT reported MODEL_INVALID"
+                if result_status == SolverStatus.INVALID_INPUT
+                else None
+            ),
         )
 
     variables = {
         f"item_{index}": float(solver.value(variable))
         for index, variable in enumerate(selected)
     }
+    if any(value not in (0.0, 1.0) for value in variables.values()):
+        return SolverResult(
+            status=SolverStatus.UNKNOWN,
+            variables=variables,
+            runtime_seconds=runtime,
+            solver_name="OR-Tools CP-SAT",
+            solver_version=ortools_version(),
+            parameters={"max_time_in_seconds": timeout_seconds},
+            error="Independent binary variable validation failed",
+        )
     used_weight = sum(
         float(weights[index]) * variables[f"item_{index}"]
         for index in range(len(weights))
@@ -354,19 +409,12 @@ def solve_single_machine_schedule(
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = timeout_seconds
     started = perf_counter()
-    status = solver.solve(model)
+    try:
+        status = solver.solve(model)
+    except Exception as exc:
+        return _solver_error_result(exc, timeout_seconds, started)
     runtime = perf_counter() - started
-
-    if status == cp_model.OPTIMAL:
-        result_status = SolverStatus.OPTIMAL
-    elif status == cp_model.FEASIBLE:
-        result_status = SolverStatus.FEASIBLE
-    elif status == cp_model.INFEASIBLE:
-        result_status = SolverStatus.INFEASIBLE
-    elif status == cp_model.UNKNOWN:
-        result_status = SolverStatus.TIMEOUT
-    else:
-        result_status = SolverStatus.UNKNOWN
+    result_status = _map_cp_status(status, solver, timeout_seconds)
 
     if result_status not in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE):
         return SolverResult(
@@ -376,6 +424,11 @@ def solve_single_machine_schedule(
             solver_version=ortools_version(),
             parameters={"max_time_in_seconds": timeout_seconds},
             diagnostics={"cp_sat_status": solver.status_name(status)},
+            error=(
+                "CP-SAT reported MODEL_INVALID"
+                if result_status == SolverStatus.INVALID_INPUT
+                else None
+            ),
         )
 
     variables: dict[str, float] = {}
@@ -404,6 +457,20 @@ def solve_single_machine_schedule(
             solver_version=ortools_version(),
             error="Independent deadline validation failed",
         )
+    for first in range(len(durations)):
+        first_start = int(variables[f"start_{first}"])
+        first_end = int(variables[f"end_{first}"])
+        for second in range(first + 1, len(durations)):
+            second_start = int(variables[f"start_{second}"])
+            second_end = int(variables[f"end_{second}"])
+            if first_start < second_end and second_start < first_end:
+                return SolverResult(
+                    status=SolverStatus.UNKNOWN,
+                    variables=variables,
+                    solver_name="OR-Tools CP-SAT",
+                    solver_version=ortools_version(),
+                    error="Independent no-overlap validation failed",
+                )
 
     objective_value = float(max(selected_ends))
     return SolverResult(

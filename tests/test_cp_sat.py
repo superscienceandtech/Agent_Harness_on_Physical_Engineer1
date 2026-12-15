@@ -43,6 +43,16 @@ def test_assignment_timeout_must_be_positive():
     assert result.status == SolverStatus.INVALID_INPUT
 
 
+def test_assignment_rejects_rectangular_matrix():
+    result = solve_assignment([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+    assert result.status == SolverStatus.INVALID_INPUT
+
+
+def test_assignment_rejects_boolean_cost():
+    result = solve_assignment([[True]])
+    assert result.status == SolverStatus.INVALID_INPUT
+
+
 def test_resource_allocation_known_optimum():
     result = solve_resource_allocation(
         values=[6.0, 10.0, 12.0],

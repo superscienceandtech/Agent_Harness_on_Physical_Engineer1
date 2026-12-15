@@ -34,3 +34,7 @@ Actual machine results are saved in `benchmarks/benchmark-results.json`.
 
 Successful and infeasible cases must be distinguished using solver status,
 runtime, objective value, and independent validation fields in the JSON result.
+
+The implementation has also been audited for status mapping, finite numerical
+input, binary domains, independent objective checks, CP-SAT unknown states,
+adapter invalid-input handling, and schedule overlap.
