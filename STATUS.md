@@ -1,7 +1,9 @@
 # Rini — work status
 
-**Status date:** 15 December 2026  
-**Role:** Algorithms & Planning Engineer  
+**Status date:** 15 December 2026
+
+**Role:** Algorithms & Planning Engineer
+
 **Target repository:** `superscienceandtech/Agent_Harness_on_Physical_Engineer1`
 
 ## Timeline status
