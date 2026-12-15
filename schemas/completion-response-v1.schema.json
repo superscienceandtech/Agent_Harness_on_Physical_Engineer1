@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ple-vanguard:completion-response:v1",
+  "title": "PLE Vanguard Completion Response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "is_complete", "unmet_criteria"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "is_complete": { "type": "boolean" },
+    "unmet_criteria": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

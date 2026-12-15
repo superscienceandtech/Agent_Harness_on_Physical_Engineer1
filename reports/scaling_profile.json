@@ -1,0 +1,30 @@
+{
+  "scope": "planner-only; independent-task DAGs; one local machine",
+  "sizes": [
+    {
+      "task_count": 100,
+      "repeat_count": 11,
+      "orders_identical": true,
+      "heap_median_us": 422.2,
+      "sorted_list_reference_median_us": 500.3,
+      "reference_over_heap_speedup": 1.18
+    },
+    {
+      "task_count": 500,
+      "repeat_count": 11,
+      "orders_identical": true,
+      "heap_median_us": 1599.3,
+      "sorted_list_reference_median_us": 3502.8,
+      "reference_over_heap_speedup": 2.19
+    },
+    {
+      "task_count": 1500,
+      "repeat_count": 11,
+      "orders_identical": true,
+      "heap_median_us": 4752.1,
+      "sorted_list_reference_median_us": 22316.5,
+      "reference_over_heap_speedup": 4.7
+    }
+  ],
+  "note": "Microbenchmark only; timings are environment-dependent."
+}
