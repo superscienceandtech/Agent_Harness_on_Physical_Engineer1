@@ -1,7 +1,7 @@
 # PR: Add Rini's planning engine baseline
 
-**Target repository:** `superscienceandtech/Agent_Harness_on_Physical_Engineer1`  
-**Target branch:** `feature/planner`
+- **Target repository:** `superscienceandtech/Agent_Harness_on_Physical_Engineer1`
+- **Target branch:** `feature/planner`
 
 ## Summary
 
