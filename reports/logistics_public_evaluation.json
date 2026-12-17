@@ -9,7 +9,7 @@
     "failure": null,
     "reproducibility_input_orders_checked": 20,
     "plan_order_reproducible": true,
-    "planner_median_latency_us_50_runs": 35.6,
+    "planner_median_latency_us_50_runs": 39.6,
     "planned_order": [
       "ipc1998_logistics_instance_1.load_p3",
       "ipc1998_logistics_instance_1.drive_p3",
@@ -36,7 +36,7 @@
     "failure": null,
     "reproducibility_input_orders_checked": 20,
     "plan_order_reproducible": true,
-    "planner_median_latency_us_50_runs": 66.4,
+    "planner_median_latency_us_50_runs": 66.5,
     "planned_order": [
       "ipc1998_logistics_instance_2.p5_load",
       "ipc1998_logistics_instance_2.p5_drive",
@@ -64,5 +64,11 @@
       "ipc1998_logistics_instance_2.p3_final_drive_out",
       "ipc1998_logistics_instance_2.p3_final_unload"
     ]
+  },
+  {
+    "case_id": "logistics_fault_injection_wrong_city_drive",
+    "invalid_action_rejected": true,
+    "invalid_reason": "drive-truck precondition failed: ['truck1', 'city1-1', 'city2-1', 'city1']",
+    "repaired_local_drive_valid": true
   }
 ]

@@ -319,8 +319,40 @@ def evaluate(case: LogisticsCase) -> dict[str, object]:
     }
 
 
+def evaluate_wrong_city_failure(case: LogisticsCase) -> dict[str, object]:
+    """Confirm that the verifier rejects a truck drive across city boundaries."""
+
+    state = copy.deepcopy(case.initial)
+    invalid_action = ("drive-truck", "truck1", "city1-1", "city2-1", "city1")
+    try:
+        state.apply(invalid_action)
+        failure = None
+    except ValueError as error:
+        failure = str(error)
+
+    repaired_state = copy.deepcopy(case.initial)
+    repaired_action = ("drive-truck", "truck1", "city1-1", "city1-2", "city1")
+    try:
+        repaired_state.apply(repaired_action)
+        repaired_action_valid = True
+    except ValueError:
+        repaired_action_valid = False
+
+    return {
+        "case_id": "logistics_fault_injection_wrong_city_drive",
+        "invalid_action_rejected": failure is not None,
+        "invalid_reason": failure,
+        "repaired_local_drive_valid": repaired_action_valid,
+    }
+
+
 def main() -> None:
-    results = [evaluate(make_instance_1()), evaluate(make_instance_2())]
+    first_case = make_instance_1()
+    results = [
+        evaluate(first_case),
+        evaluate(make_instance_2()),
+        evaluate_wrong_city_failure(first_case),
+    ]
     output = Path(__file__).resolve().parents[1] / "reports" / "logistics_public_evaluation.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")

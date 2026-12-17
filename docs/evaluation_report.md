@@ -59,8 +59,14 @@ Logistics, so these are valid plans, not claims of optimality.
 
 | Case | Steps | Actions applicable | Goal reached | Order reproducible (20 input rotations) | Median planner latency |
 | --- | ---: | --- | --- | --- | ---: |
-| IPC 1998 Logistics instance 1 | 13 | Yes | Yes | Yes | 35.60 µs |
-| IPC 1998 Logistics instance 2 | 25 | Yes | Yes | Yes | 66.40 µs |
+| IPC 1998 Logistics instance 1 | 13 | Yes | Yes | Yes | 39.60 µs |
+| IPC 1998 Logistics instance 2 | 25 | Yes | Yes | Yes | 66.50 µs |
+
+A fault-injection check attempted to drive `truck1` from `city1-1` to
+`city2-1` while declaring the drive to be within `city1`. The simulator rejected
+the action because the destination is in a different city; a valid drive from
+`city1-1` to `city1-2` was accepted. This checks one local operator guard and
+does not replace the project's missing runtime/verifier integration.
 
 Machine-readable outputs are in `reports/public_task_evaluation.json` and
 `reports/logistics_public_evaluation.json`.
