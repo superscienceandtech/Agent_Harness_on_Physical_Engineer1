@@ -17,7 +17,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.planner import Goal, Subtask, TaskType, build_plan, decompose_goal
+from src.planner import (
+    BoundedReplanner,
+    Goal,
+    PlanningError,
+    Subtask,
+    TaskType,
+    build_plan,
+    decompose_goal,
+)
 
 
 @dataclass
@@ -280,7 +288,7 @@ def evaluate_case(case: PublicCase) -> dict[str, object]:
 
 
 def evaluate_fault_and_rework() -> dict[str, object]:
-    """Record an omitted-edge failure, then repair the graph and replan."""
+    """Record an omitted-edge fault and exercise guarded repair and retry."""
 
     goal = Goal("fault_case", "Place B on A")
     action_by_subtask = {"a_stack_b_a": ("stack", "B", "A"), "z_pick_b": ("pick-up", "B")}
@@ -296,9 +304,12 @@ def evaluate_fault_and_rework() -> dict[str, object]:
     broken_plan = build_plan(broken)
     state = copy.deepcopy(initial)
     failure = None
+    guard = BoundedReplanner(max_replans=1, max_attempts_per_task=2)
     for step in broken_plan.steps:
+        subtask_id = step.task_id.split(".", 1)[1]
+        guard.record_attempt(step.task_id)
         try:
-            state.apply(action_by_subtask[step.task_id.split(".", 1)[1]])
+            state.apply(action_by_subtask[subtask_id])
         except ValueError as error:
             failure = str(error)
             break
@@ -315,19 +326,36 @@ def evaluate_fault_and_rework() -> dict[str, object]:
             Subtask("z_pick_b", "Pick up B", completion_criteria=("holding_b",)),
         ],
     )
-    repaired_plan = build_plan(repaired)
+    fingerprint = "failed:stack_precondition:B:A"
+    repaired_plan = guard.replan(fingerprint, repaired)
     repaired_state = copy.deepcopy(initial)
     for step in repaired_plan.steps:
+        guard.record_attempt(step.task_id)
         repaired_state.apply(action_by_subtask[step.task_id.split(".", 1)[1]])
+
+    try:
+        guard.replan(fingerprint, repaired)
+        repeat_fingerprint_blocked = False
+    except PlanningError as error:
+        repeat_fingerprint_blocked = "already been seen" in str(error)
+
+    try:
+        guard.record_attempt("fault_case.a_stack_b_a")
+        attempt_limit_blocked = False
+    except PlanningError as error:
+        attempt_limit_blocked = "attempt limit reached" in str(error)
 
     return {
         "case_id": "fault_injection_missing_dependency",
         "initial_result": "invalid" if failure else "unexpectedly_valid",
         "invalid_order": [step.task_id for step in broken_plan.steps],
         "invalid_reason": failure,
-        "rework": "Added pick-up prerequisite to stack task",
+        "rework": "Added pick-up prerequisite and replanned through BoundedReplanner",
         "reworked_order": [step.task_id for step in repaired_plan.steps],
         "reworked_goal_reached": repaired_state.on.get("B") == "A",
+        "guarded_replan_count": guard.replan_count,
+        "repeated_state_replan_blocked": repeat_fingerprint_blocked,
+        "attempt_limit_blocked": attempt_limit_blocked,
     }
 
 

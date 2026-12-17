@@ -15,7 +15,7 @@
     "actions_applied": 6,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 18.5
+    "planner_median_latency_us_50_runs": 18.4
   },
   {
     "case_id": "ipc2000_blocks_instance_3",
@@ -35,7 +35,7 @@
     "actions_applied": 8,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 23.4
+    "planner_median_latency_us_50_runs": 23.1
   },
   {
     "case_id": "ipc2000_blocks_instance_2",
@@ -59,7 +59,7 @@
     "actions_applied": 12,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 34.05
+    "planner_median_latency_us_50_runs": 33.4
   },
   {
     "case_id": "ipc2000_blocks_instance_4",
@@ -85,7 +85,7 @@
     "actions_applied": 14,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 79.6
+    "planner_median_latency_us_50_runs": 37.7
   },
   {
     "case_id": "ipc2000_blocks_instance_5",
@@ -109,7 +109,7 @@
     "actions_applied": 12,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 45.05
+    "planner_median_latency_us_50_runs": 33.65
   },
   {
     "case_id": "fault_injection_missing_dependency",
@@ -119,11 +119,14 @@
       "fault_case.z_pick_b"
     ],
     "invalid_reason": "stack precondition failed for B on A",
-    "rework": "Added pick-up prerequisite to stack task",
+    "rework": "Added pick-up prerequisite and replanned through BoundedReplanner",
     "reworked_order": [
       "fault_case.z_pick_b",
       "fault_case.a_stack_b_a"
     ],
-    "reworked_goal_reached": true
+    "reworked_goal_reached": true,
+    "guarded_replan_count": 1,
+    "repeated_state_replan_blocked": true,
+    "attempt_limit_blocked": true
   }
 ]

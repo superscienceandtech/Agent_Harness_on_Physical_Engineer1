@@ -19,18 +19,22 @@ excludes action simulation, verifier time, and runtime/tool overhead.
 
 | Case | Steps | Actions applicable | Goal reached | Median planner latency |
 | --- | ---: | --- | --- | ---: |
-| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 18.50 µs |
-| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 23.40 µs |
-| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 34.05 µs |
-| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | 79.60 µs |
-| IPC 2000 Blocks instance 5 | 12 | Yes | Yes | 45.05 µs |
+| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 18.40 µs |
+| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 23.10 µs |
+| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 33.40 µs |
+| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | 37.70 µs |
+| IPC 2000 Blocks instance 5 | 12 | Yes | Yes | 33.65 µs |
 
 An intentionally corrupted instance omitted the `pick-up B` prerequisite from
 `stack B on A`. The planner produced the graph-consistent but semantically
 invalid order, and the action simulator rejected it because the stack
-precondition was false. Adding the missing edge fixed the order and the goal was
-reached. This demonstrates that dependency-graph validation cannot infer
-domain-specific preconditions by itself; a domain verifier is needed.
+precondition was false. Adding the missing edge and replanning through
+`BoundedReplanner` fixed the order and reached the goal. The same state
+fingerprint was rejected on a second replan request, and a third attempt at the
+same task was rejected at the configured two-attempt limit. This demonstrates
+that dependency-graph validation cannot infer domain-specific preconditions by
+itself; a domain verifier is needed. These guard results cover this injected
+fault only and do not establish real-world fault frequency.
 
 The machine-readable run is in `reports/public_task_evaluation.json`.
 
