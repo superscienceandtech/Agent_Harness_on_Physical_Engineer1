@@ -65,3 +65,17 @@ report = run_plan(
 
 print(f"Planner status: {report.status}")
 print(f"Completed decision tasks: {len(report.completed_task_ids)}")
+
+infeasible_handoff = OptimizationHandoff(
+    requests,
+    lambda request: {
+        "status": "INFEASIBLE",
+        "independent_validation": None,
+    },
+)
+failed_report = run_plan(
+    tasks,
+    execute=infeasible_handoff.execute,
+    verify=infeasible_handoff.verify,
+)
+print(f"Infeasible solver result: {failed_report.status}")

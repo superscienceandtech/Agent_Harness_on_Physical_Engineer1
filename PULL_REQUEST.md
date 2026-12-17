@@ -24,7 +24,8 @@
 - 23 standard-library regression tests passed in the local project.
 - The service contract example was run and returned a successful completion
   response for its verified first step.
-- The optimizer handoff demo was run and reported one completed decision task.
+- The optimizer handoff demo was run: validated `OPTIMAL` completed, while
+  `INFEASIBLE` stopped with `needs_replan`.
 - Three manually translated IPC Blocks instances pass the included local
   simulator; evaluation details are in `docs/evaluation_report.md`.
 
