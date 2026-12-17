@@ -15,7 +15,8 @@ remote or shared with the rest of the team.
 - `examples/` — basic planning and mock runtime/recovery examples.
 - `examples/service_contract_demo.py` — complete JSON request/plan/verifier flow.
 - `src/optimization_handoff.py` and `examples/optimization_handoff_demo.py` —
-  injected optimizer callback bridge and mock decision-task example.
+  injected optimizer callback bridge and mixed action/decision/verification
+  workflow example.
 - `evaluations/` and `reports/` — manually translated IPC Blocks cases and
   local latency profiles.
 - `tests/` — 23 standard-library regression cases.

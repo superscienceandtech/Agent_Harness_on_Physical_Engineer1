@@ -26,6 +26,8 @@
   response for its verified first step.
 - The optimizer handoff demo was run: validated `OPTIMAL` completed, while
   `INFEASIBLE` stopped with `needs_replan`.
+- The same example completed a mixed three-step action/decision/verification
+  workflow through the dispatcher.
 - The same demo covers one bounded recovery after the host revises an infeasible
   request.
 - Three manually translated IPC Blocks instances pass the included local

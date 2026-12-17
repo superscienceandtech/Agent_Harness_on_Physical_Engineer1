@@ -9,6 +9,8 @@ from .planner import PlanStep, PlanningError, TaskType
 
 
 Solver = Callable[[dict[str, Any]], Mapping[str, Any]]
+HostExecutor = Callable[[PlanStep], Any]
+HostVerifier = Callable[[PlanStep, Any], Mapping[str, bool]]
 
 
 class OptimizationHandoff:
@@ -76,3 +78,30 @@ class OptimizationHandoff:
             and validation.get("valid") is True
         )
         return {criterion: accepted for criterion in step.completion_criteria}
+
+
+class PlannerRuntimeDispatcher:
+    """Route decision steps to optimization and other steps to host callbacks."""
+
+    def __init__(
+        self,
+        optimization: OptimizationHandoff,
+        *,
+        execute_other: HostExecutor,
+        verify_other: HostVerifier,
+    ) -> None:
+        if not callable(execute_other) or not callable(verify_other):
+            raise ValueError("host execution and verification callbacks must be callable")
+        self.optimization = optimization
+        self.execute_other = execute_other
+        self.verify_other = verify_other
+
+    def execute(self, step: PlanStep) -> Any:
+        if step.task_type is TaskType.DECISION:
+            return self.optimization.execute(step)
+        return self.execute_other(step)
+
+    def verify(self, step: PlanStep, result: Any) -> Mapping[str, bool]:
+        if step.task_type is TaskType.DECISION:
+            return self.optimization.verify(step, result)
+        return self.verify_other(step, result)

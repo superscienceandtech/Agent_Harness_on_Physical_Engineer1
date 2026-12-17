@@ -68,6 +68,11 @@ shows the same boundary with mock results. `replace_request` lets a host-side
 replan callback install a corrected request before the bounded planner retries
 the same decision task.
 
+For plans mixing actions and decisions, `PlannerRuntimeDispatcher` sends
+`DECISION` tasks to the optimization handoff and sends other task types to
+host-provided execution and verification callbacks. The mock example includes
+an action, a decision, and a verification step in one dependency-ordered plan.
+
 ## Proposed host callback
 
 The host can inject a mapping without adding a solver dependency to the planner:

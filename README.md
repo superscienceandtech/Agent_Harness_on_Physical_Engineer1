@@ -32,7 +32,8 @@ milestones are a basic task planner (Dec 18) and multi-step planning/execution
 - An end-to-end JSON request/plan/verifier example in
   `examples/service_contract_demo.py`.
 - A planner-to-optimization callback bridge and mock example in
-  `src/optimization_handoff.py` and `examples/optimization_handoff_demo.py`.
+  `src/optimization_handoff.py` and `examples/optimization_handoff_demo.py`,
+  including mixed action/decision/verification dispatch.
 
 The planner does not execute task actions, interpret evidence, or call external
 tools. Completion and replan behavior is documented in
