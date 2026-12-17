@@ -44,6 +44,12 @@ def resume_state_from_dict(
 
     if not isinstance(payload, Mapping):
         raise PlanningError("resume state must be a JSON object")
+    unexpected = set(payload) - {"schema_version", "goal_id", "completed_task_ids"}
+    if unexpected:
+        raise PlanningError(
+            "resume state contains unexpected fields: "
+            + ", ".join(sorted(unexpected))
+        )
     version = payload.get("schema_version")
     if type(version) is not int or version != RESUME_STATE_SCHEMA_VERSION:
         raise PlanningError(f"unsupported resume state schema_version: {version!r}")

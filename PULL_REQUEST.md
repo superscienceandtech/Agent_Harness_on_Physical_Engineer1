@@ -20,6 +20,7 @@
 - Add a dependency-free callback bridge for optimizer decision steps.
 - Return structured stop reports when host fingerprint/replan callbacks fail.
 - Reject verifier criteria keys that are not declared for the planned step.
+- Reject unknown fields in versioned request, plan, verifier, and resume JSON.
 - Resume a plan from host-persisted completed task IDs after interruption.
 - Reject malformed or dependency-inconsistent saved completion state.
 - Serialize host-managed resume progress with a versioned JSON contract.
@@ -40,6 +41,7 @@
   workflow through the dispatcher.
 - The resume example skipped its saved completed task and finished the remaining
   dependency-ordered steps.
+- All five local examples were run after the strict JSON field validation change.
 - The same demo covers one bounded recovery after the host revises an infeasible
   request.
 - Three manually translated IPC Blocks instances pass the included local

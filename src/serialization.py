@@ -49,6 +49,11 @@ def goal_request_from_dict(payload: Mapping[str, Any]) -> tuple[Goal, tuple[Subt
 
     if not isinstance(payload, Mapping):
         raise PlanningError("goal request must be a JSON object")
+    _reject_unknown_fields(
+        payload,
+        {"schema_version", "goal", "subtasks"},
+        "goal request",
+    )
     version = payload.get("schema_version")
     if type(version) is not int or version != GOAL_REQUEST_SCHEMA_VERSION:
         raise PlanningError(f"unsupported goal request schema_version: {version!r}")
@@ -56,6 +61,7 @@ def goal_request_from_dict(payload: Mapping[str, Any]) -> tuple[Goal, tuple[Subt
     raw_goal = payload.get("goal")
     if not isinstance(raw_goal, Mapping):
         raise PlanningError("goal request needs a goal object")
+    _reject_unknown_fields(raw_goal, {"goal_id", "description"}, "goal")
     try:
         goal = Goal(
             goal_id=_required_text(raw_goal, "goal_id"),
@@ -71,6 +77,17 @@ def goal_request_from_dict(payload: Mapping[str, Any]) -> tuple[Goal, tuple[Subt
     for index, raw_subtask in enumerate(raw_subtasks, start=1):
         if not isinstance(raw_subtask, Mapping):
             raise PlanningError(f"subtask {index} must be a JSON object")
+        _reject_unknown_fields(
+            raw_subtask,
+            {
+                "subtask_id",
+                "description",
+                "task_type",
+                "depends_on",
+                "completion_criteria",
+            },
+            f"subtask {index}",
+        )
         try:
             task_type = TaskType(_required_text(raw_subtask, "task_type"))
         except ValueError as error:
@@ -131,6 +148,7 @@ def plan_from_dict(payload: Mapping[str, Any]) -> Plan:
 
     if not isinstance(payload, Mapping):
         raise PlanningError("plan payload must be a JSON object")
+    _reject_unknown_fields(payload, {"schema_version", "goal", "steps"}, "plan")
     schema_version = payload.get("schema_version")
     if type(schema_version) is not int or schema_version != PLAN_SCHEMA_VERSION:
         raise PlanningError(
@@ -140,6 +158,7 @@ def plan_from_dict(payload: Mapping[str, Any]) -> Plan:
     goal = payload.get("goal")
     if not isinstance(goal, Mapping):
         raise PlanningError("plan payload needs a goal object")
+    _reject_unknown_fields(goal, {"goal_id", "description"}, "plan goal")
     goal_id = _required_text(goal, "goal_id")
     goal_description = _required_text(goal, "description")
 
@@ -152,6 +171,18 @@ def plan_from_dict(payload: Mapping[str, Any]) -> Plan:
     for expected_number, raw_step in enumerate(raw_steps, start=1):
         if not isinstance(raw_step, Mapping):
             raise PlanningError(f"step {expected_number} must be a JSON object")
+        _reject_unknown_fields(
+            raw_step,
+            {
+                "step_number",
+                "task_id",
+                "description",
+                "task_type",
+                "depends_on",
+                "completion_criteria",
+            },
+            f"step {expected_number}",
+        )
         step_number = raw_step.get("step_number")
         if type(step_number) is not int or step_number != expected_number:
             raise PlanningError(
@@ -233,6 +264,11 @@ def verification_from_dict(
 
     if not isinstance(payload, Mapping):
         raise PlanningError("verification payload must be a JSON object")
+    _reject_unknown_fields(
+        payload,
+        {"schema_version", "task_id", "criteria"},
+        "verification payload",
+    )
     version = payload.get("schema_version")
     if type(version) is not int or version != VERIFICATION_SCHEMA_VERSION:
         raise PlanningError(f"unsupported verification schema_version: {version!r}")
@@ -257,6 +293,18 @@ def _required_text(record: Mapping[str, Any], field: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise PlanningError(f"{field} must be a non-empty string")
     return value
+
+
+def _reject_unknown_fields(
+    record: Mapping[str, Any],
+    allowed: set[str],
+    context: str,
+) -> None:
+    unexpected = set(record) - allowed
+    if unexpected:
+        raise PlanningError(
+            f"{context} contains unexpected fields: {', '.join(sorted(unexpected))}"
+        )
 
 
 def _string_list(record: Mapping[str, Any], field: str) -> list[str]:
