@@ -24,10 +24,9 @@
   restored and retained the previous draft attempt count.
 - The public-case evaluator and scaling profile were run. Their scope and limits
   are documented in `docs/evaluation_report.md`.
-- The 23-case standard-library regression suite passed earlier, before the most
-  recent optimizer, callback-error, strict validation, resume, execution-report,
-  and persistent replanner-state changes. It has not been rerun against the
-  current branch.
+- All 23 standard-library regression tests passed on 17 Dec 2026 against the
+  current branch, including optimizer, callback-error, strict validation,
+  resume, execution-report, and persistent replanner-state changes.
 
 ## Limits and review points
 
