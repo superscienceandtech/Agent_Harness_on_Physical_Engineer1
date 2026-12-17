@@ -21,6 +21,8 @@ remote or shared with the rest of the team.
   completion responses.
 - `PULL_REQUEST.md` — prepared review summary, validation notes, and limits.
 - `STATUS.md` — milestone status, sharing blocker, and remaining integration work.
+- `rini_planner_git_bundle.bundle` — portable copy of the prepared Git branch.
+- `PUSH_BUNDLE_GUIDE.md` — steps for a team member with write access to push it.
 - `START_HERE_BANGLA.md`, `RUN_PROJECT.bat`, and `run_all.ps1` — simple Windows
   run instructions and one-click/one-command local workflow.
 

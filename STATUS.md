@@ -24,8 +24,10 @@
 The local branch `codex/rini-planner` was prepared from the repository's
 `feature/planner` branch. GitHub rejected the push with HTTP 403 because
 `Rini-123` does not currently have write access. No branch or code was added to
-the remote repository. Ask a repository admin for write access, then push the
-prepared branch and open a review.
+the remote repository. A verified Git bundle, `rini_planner_git_bundle.bundle`,
+preserves the branch and its commit history. Ask a repository admin for write
+access, then push the prepared branch and open a review. See
+`PUSH_BUNDLE_GUIDE.md` for the restore/push commands.
 
 ## Remaining work
 
