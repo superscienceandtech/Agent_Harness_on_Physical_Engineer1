@@ -1,5 +1,6 @@
 """Safe local demonstration of the planner/runtime/verifier handoff."""
 
+import json
 from pathlib import Path
 import sys
 
@@ -87,3 +88,5 @@ print(f"Replans: {report.replan_count}")
 print(f"Planner time: {report.planner_latency_us} µs")
 if report.message:
     print(f"Message: {report.message}")
+print("Execution report JSON:")
+print(json.dumps(report.to_dict(), indent=2))

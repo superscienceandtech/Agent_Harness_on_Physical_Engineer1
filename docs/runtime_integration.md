@@ -39,6 +39,10 @@ tools.
 - Replan count, per-task attempt count, and state fingerprint.
 - Plan creation latency, executed step count, and end-to-end task latency.
 
+`ExecutionReport.to_dict()` returns the versioned JSON runtime outcome described
+by `schemas/execution-report-v1.schema.json`. Hosts can persist this report next
+to the resume-state snapshot for later review.
+
 ## Required integration checks
 
 - Verify the runtime and planner agree on identifiers and whether prerequisite

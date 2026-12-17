@@ -45,6 +45,23 @@ class ExecutionReport:
     planner_latency_us: float
     message: str | None = None
 
+    def to_dict(self) -> dict[str, Any]:
+        """Return a versioned JSON-compatible runtime report."""
+
+        return {
+            "schema_version": 1,
+            "status": self.status,
+            "completed_task_ids": list(self.completed_task_ids),
+            "executed_task_ids": list(self.executed_task_ids),
+            "failed_task_id": self.failed_task_id,
+            "unmet_criteria": list(self.unmet_criteria),
+            "replan_count": self.replan_count,
+            "planned_step_count": self.planned_step_count,
+            "attempt_counts": dict(self.attempt_counts),
+            "planner_latency_us": self.planner_latency_us,
+            "message": self.message,
+        }
+
 
 def run_plan(
     tasks: Iterable[Task],

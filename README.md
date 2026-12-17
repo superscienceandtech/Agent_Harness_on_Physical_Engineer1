@@ -24,6 +24,7 @@ milestones are a basic task planner (Dec 18) and multi-step planning/execution
 - Versioned resume-state serialization and a JSON Schema for persisted progress.
 - Host-supplied state fingerprints for loop detection across changing state.
 - Versioned JSON plan serialization and validation for runtime exchange.
+- Versioned JSON execution reports for host-side trace and handoff.
 - JSON Schemas for goal requests, plans, verifier results, and completion
   responses in `schemas/`.
 - Versioned goal/subtask JSON input contract for runtime-to-planner requests.

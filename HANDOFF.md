@@ -14,6 +14,7 @@ remote or shared with the rest of the team.
   completed-task state snapshots for host-managed resume.
 - `src/runtime_adapter.py` — callback-based adapter that keeps execution and
   verification in host-provided callbacks.
+- `schemas/execution-report-v1.schema.json` — versioned runtime outcome format.
 - `examples/` — basic planning and mock runtime/recovery examples.
 - `examples/service_contract_demo.py` — complete JSON request/plan/verifier flow.
 - `examples/resume_plan_demo.py` — resume a long plan from saved successful task IDs.

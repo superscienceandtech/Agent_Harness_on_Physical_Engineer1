@@ -23,6 +23,7 @@
 - Resume a plan from host-persisted completed task IDs after interruption.
 - Reject malformed or dependency-inconsistent saved completion state.
 - Serialize host-managed resume progress with a versioned JSON contract.
+- Export runtime execution reports as versioned JSON with a schema.
 - Record the live solver package requirements separately from the dependency-free
   planner and mock workflow.
 
@@ -31,6 +32,8 @@
 - 23 standard-library regression tests passed in the local project.
 - The service contract example was run and returned a successful completion
   response for its verified first step.
+- The runtime recovery example was run and emitted an execution report matching
+  the new JSON field shape.
 - The optimizer handoff demo was run: validated `OPTIMAL` completed, while
   `INFEASIBLE` stopped with `needs_replan`.
 - The same example completed a mixed three-step action/decision/verification
