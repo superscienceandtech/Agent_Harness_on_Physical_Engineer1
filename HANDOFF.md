@@ -23,6 +23,8 @@ remote or shared with the rest of the team.
 - `STATUS.md` — milestone status, sharing blocker, and remaining integration work.
 - `rini_planner_git_bundle.bundle` — portable copy of the prepared Git branch.
 - `PUSH_BUNDLE_GUIDE.md` — steps for a team member with write access to push it.
+- `docs/optimization_handoff.md` — proposed decision-task bridge to the team's
+  optimization adapter.
 - `START_HERE_BANGLA.md`, `RUN_PROJECT.bat`, and `run_all.ps1` — simple Windows
   run instructions and one-click/one-command local workflow.
 

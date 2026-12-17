@@ -16,6 +16,7 @@
 - Add a double-click Windows launcher, one-command PowerShell runner, and Bangla
   setup guide for Rini.
 - Add a dated milestone status note with remaining integration dependencies.
+- Document the proposed planner-to-optimization adapter boundary.
 
 ## Validation
 
