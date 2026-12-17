@@ -67,7 +67,17 @@ def run_plan(
     guard = replanner or BoundedReplanner()
     active_tasks = tuple(tasks)
     completed: set[str] = set()
-    saved_completed = set(resume_completed_task_ids)
+    resume_values = tuple(resume_completed_task_ids)
+    invalid_resume_values = [
+        value
+        for value in resume_values
+        if not isinstance(value, str) or not value.strip()
+    ]
+    saved_completed = {
+        value
+        for value in resume_values
+        if isinstance(value, str) and value.strip()
+    }
     executed: list[str] = []
     attempts: dict[str, int] = {}
     planned_steps = 0
@@ -97,6 +107,20 @@ def run_plan(
             message=str(error),
         )
 
+    if invalid_resume_values:
+        return ExecutionReport(
+            status="invalid_plan",
+            completed_task_ids=(),
+            executed_task_ids=(),
+            failed_task_id=None,
+            unmet_criteria=(),
+            replan_count=guard.replan_count,
+            planned_step_count=planned_steps,
+            attempt_counts=attempts,
+            planner_latency_us=round(planner_time_ns / 1000, 2),
+            message="saved completed task IDs must be non-empty strings",
+        )
+
     unknown_completed = saved_completed - {step.task_id for step in plan.steps}
     if unknown_completed:
         return ExecutionReport(
@@ -113,6 +137,32 @@ def run_plan(
                 "saved completed task IDs are absent from the current plan: "
                 + ", ".join(sorted(unknown_completed))
             ),
+        )
+    inconsistent_completed = {
+        step.task_id: tuple(
+            dependency for dependency in step.depends_on
+            if dependency not in saved_completed
+        )
+        for step in plan.steps
+        if step.task_id in saved_completed
+        and any(dependency not in saved_completed for dependency in step.depends_on)
+    }
+    if inconsistent_completed:
+        details = "; ".join(
+            f"{task_id} is missing completed prerequisites: {', '.join(missing)}"
+            for task_id, missing in sorted(inconsistent_completed.items())
+        )
+        return ExecutionReport(
+            status="invalid_plan",
+            completed_task_ids=(),
+            executed_task_ids=(),
+            failed_task_id=None,
+            unmet_criteria=(),
+            replan_count=guard.replan_count,
+            planned_step_count=planned_steps,
+            attempt_counts=attempts,
+            planner_latency_us=round(planner_time_ns / 1000, 2),
+            message="saved completion state is inconsistent: " + details,
         )
     completed.update(saved_completed)
 
