@@ -15,7 +15,7 @@
     "actions_applied": 6,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 38.95
+    "planner_median_latency_us_50_runs": 19.85
   },
   {
     "case_id": "ipc2000_blocks_instance_3",
@@ -35,7 +35,7 @@
     "actions_applied": 8,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 49.2
+    "planner_median_latency_us_50_runs": 25.8
   },
   {
     "case_id": "ipc2000_blocks_instance_2",
@@ -59,7 +59,7 @@
     "actions_applied": 12,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 71.2
+    "planner_median_latency_us_50_runs": 33.9
   },
   {
     "case_id": "fault_injection_missing_dependency",

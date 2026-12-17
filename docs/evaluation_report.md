@@ -19,9 +19,9 @@ excludes action simulation, verifier time, and runtime/tool overhead.
 
 | Case | Steps | Actions applicable | Goal reached | Median planner latency |
 | --- | ---: | --- | --- | ---: |
-| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 38.95 µs |
-| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 49.20 µs |
-| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 71.20 µs |
+| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 19.85 µs |
+| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 25.80 µs |
+| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 33.90 µs |
 
 An intentionally corrupted instance omitted the `pick-up B` prerequisite from
 `stack B on A`. The planner produced the graph-consistent but semantically
@@ -43,15 +43,15 @@ table shows medians and the reference/heap ratio from the latest local run:
 
 | DAG shape | Tasks | Heap median | Heap p25–p75 | Reference median | Reference / heap |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Independent | 100 | 255.20 µs | 250.90–289.50 µs | 307.70 µs | 1.21× |
-| Independent | 500 | 1,283.70 µs | 1,272.90–1,296.60 µs | 2,922.80 µs | 2.28× |
-| Independent | 1,500 | 4,247.40 µs | 3,978.10–4,477.50 µs | 19,380.40 µs | 4.56× |
-| Chain | 100 | 258.90 µs | 258.10–259.20 µs | 259.50 µs | 1.00× |
-| Chain | 500 | 1,304.20 µs | 1,301.30–1,310.00 µs | 1,310.50 µs | 1.00× |
-| Chain | 1,500 | 4,026.80 µs | 3,995.00–4,037.30 µs | 4,317.80 µs | 1.07× |
-| Three-layer | 100 | 267.60 µs | 266.60–268.20 µs | 290.20 µs | 1.08× |
-| Three-layer | 500 | 1,378.60 µs | 1,366.30–1,394.90 µs | 2,214.00 µs | 1.61× |
-| Three-layer | 1,500 | 6,443.70 µs | 5,260.30–7,809.70 µs | 15,728.40 µs | 2.44× |
+| Independent | 100 | 251.10 µs | 249.40–265.00 µs | 309.70 µs | 1.23× |
+| Independent | 500 | 1,386.60 µs | 1,276.90–1,769.60 µs | 3,017.60 µs | 2.18× |
+| Independent | 1,500 | 4,613.40 µs | 4,167.50–5,119.30 µs | 20,375.30 µs | 4.42× |
+| Chain | 100 | 265.90 µs | 260.50–284.00 µs | 273.90 µs | 1.03× |
+| Chain | 500 | 1,301.10 µs | 1,298.50–1,339.30 µs | 1,301.50 µs | 1.00× |
+| Chain | 1,500 | 4,055.00 µs | 4,028.40–4,330.90 µs | 4,338.80 µs | 1.07× |
+| Three-layer | 100 | 281.40 µs | 274.20–311.10 µs | 308.10 µs | 1.08× |
+| Three-layer | 500 | 1,373.60 µs | 1,368.10–1,376.90 µs | 2,214.70 µs | 1.61× |
+| Three-layer | 1,500 | 4,211.50 µs | 4,199.50–4,250.50 µs | 12,805.80 µs | 3.04× |
 
 This run used CPython 3.15.3 on 64-bit Windows 11. The reference recreates
 the prior queue strategy; it is not a captured production binary or an

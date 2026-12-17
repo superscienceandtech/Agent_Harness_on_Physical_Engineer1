@@ -22,8 +22,9 @@
 - All five local examples were run after strict JSON field validation was added.
 - The resume example was rerun after persistent replanner state was added; it
   restored and retained the previous draft attempt count.
-- The public-case evaluator and scaling profile were run. Their scope and limits
-  are documented in `docs/evaluation_report.md`.
+- The full `run_all.ps1` workflow completed successfully on 17 Dec 2026: all
+  five examples, 23 regression tests, public-task evaluation, and scaling profile.
+  Updated results are documented in `docs/evaluation_report.md`.
 - All 23 standard-library regression tests passed on 17 Dec 2026 against the
   current branch, including optimizer, callback-error, strict validation,
   resume, execution-report, and persistent replanner-state changes.

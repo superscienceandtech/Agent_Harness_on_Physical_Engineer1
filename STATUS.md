@@ -40,9 +40,9 @@ confirm write access, then push the prepared branch and open a review. See
 - JSON request/plan/verifier contracts and schemas, plus local examples.
 - Three manually translated Blocks-world cases and reproducible local scaling
   profiles. These are limited evaluations, not full IPC or host-runtime results.
-- Updated examples were run, including the resume demo that retained a prior
-  draft attempt count after restoration. All 23 regression tests passed on
-  17 Dec 2026 against the current branch.
+- The full local runner passed on 17 Dec 2026: five examples, all 23 regression
+  tests, public-task evaluation, and scaling profile. Results are refreshed in
+  the report.
 
 ## Remaining work
 
