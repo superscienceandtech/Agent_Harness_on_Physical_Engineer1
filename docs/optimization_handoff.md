@@ -95,3 +95,12 @@ def verify(step, result):
 The runtime and optimization owners should confirm the result status policy,
 timeouts, request mapping, and whether the planner should retain the full solver
 result as an artifact before this boundary is wired into the team application.
+
+## Environment requirement for live solver calls
+
+The planner and mock handoff examples use only the Python standard library.
+The current optimization module declares Python 3.11+ and pins NumPy 2.3.5,
+SciPy 1.16.1, and OR-Tools 9.14.6206. These packages are not installed in
+Rini's standalone planner environment. A host engineer should add the approved
+optimization package to the host's isolated environment before replacing the
+mock solver callback; the local planner runner should remain dependency-free.
