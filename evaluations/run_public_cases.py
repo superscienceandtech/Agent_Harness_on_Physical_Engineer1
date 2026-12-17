@@ -254,6 +254,14 @@ CASES = (
 def evaluate_case(case: PublicCase) -> dict[str, object]:
     tasks = decompose_goal(case.goal, case.subtasks)
     plan = build_plan(tasks)
+    planned_order = [step.task_id for step in plan.steps]
+    order_checks = []
+    for offset in range(20):
+        rotated_tasks = tasks[offset % len(tasks):] + tasks[:offset % len(tasks)]
+        order_checks.append(
+            [step.task_id for step in build_plan(rotated_tasks).steps]
+        )
+    plan_order_reproducible = all(order == planned_order for order in order_checks)
     state = copy.deepcopy(case.initial_state)
     applied: list[str] = []
     failure: str | None = None
@@ -279,7 +287,9 @@ def evaluate_case(case: PublicCase) -> dict[str, object]:
         "source_problem": case.source_problem,
         "result": "valid" if valid else "invalid",
         "step_count": plan.task_count,
-        "planned_order": [step.task_id for step in plan.steps],
+        "planned_order": planned_order,
+        "reproducibility_input_orders_checked": len(order_checks),
+        "plan_order_reproducible": plan_order_reproducible,
         "actions_applied": len(applied),
         "goal_reached": goal_reached,
         "failure": failure,

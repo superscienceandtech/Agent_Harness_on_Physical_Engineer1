@@ -12,10 +12,12 @@
       "ipc2000_blocks_instance_1.pick_d",
       "ipc2000_blocks_instance_1.stack_d_c"
     ],
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
     "actions_applied": 6,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 18.4
+    "planner_median_latency_us_50_runs": 18.5
   },
   {
     "case_id": "ipc2000_blocks_instance_3",
@@ -32,10 +34,12 @@
       "ipc2000_blocks_instance_3.pick_a",
       "ipc2000_blocks_instance_3.stack_a_b"
     ],
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
     "actions_applied": 8,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 23.1
+    "planner_median_latency_us_50_runs": 23.5
   },
   {
     "case_id": "ipc2000_blocks_instance_2",
@@ -56,10 +60,12 @@
       "ipc2000_blocks_instance_2.pick_d",
       "ipc2000_blocks_instance_2.stack_d_c"
     ],
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
     "actions_applied": 12,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 33.4
+    "planner_median_latency_us_50_runs": 32.85
   },
   {
     "case_id": "ipc2000_blocks_instance_4",
@@ -82,10 +88,12 @@
       "ipc2000_blocks_instance_4.pick_a",
       "ipc2000_blocks_instance_4.stack_a_e"
     ],
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
     "actions_applied": 14,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 37.7
+    "planner_median_latency_us_50_runs": 39.45
   },
   {
     "case_id": "ipc2000_blocks_instance_5",
@@ -106,10 +114,12 @@
       "ipc2000_blocks_instance_5.pick_d",
       "ipc2000_blocks_instance_5.stack_d_c"
     ],
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
     "actions_applied": 12,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 33.65
+    "planner_median_latency_us_50_runs": 33.5
   },
   {
     "case_id": "fault_injection_missing_dependency",

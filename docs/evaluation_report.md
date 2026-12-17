@@ -13,17 +13,19 @@ For each case, the generated plan is applied to a local simulator of those four
 operators. A case passes only when all actions are applicable and the goal
 relations hold at the end. Planner latency is the median of 50 calls to
 `build_plan` on the same task graph, measured with `perf_counter_ns`; it
-excludes action simulation, verifier time, and runtime/tool overhead.
+excludes action simulation, verifier time, and runtime/tool overhead. The
+plan is also rebuilt for 20 rotations of its task input; reproducibility passes
+when every generated task order matches the initial plan.
 
 ## Results
 
-| Case | Steps | Actions applicable | Goal reached | Median planner latency |
-| --- | ---: | --- | --- | ---: |
-| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 18.40 µs |
-| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 23.10 µs |
-| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 33.40 µs |
-| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | 37.70 µs |
-| IPC 2000 Blocks instance 5 | 12 | Yes | Yes | 33.65 µs |
+| Case | Steps | Actions applicable | Goal reached | Order reproducible (20 input rotations) | Median planner latency |
+| --- | ---: | --- | --- | --- | ---: |
+| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | Yes | 18.50 µs |
+| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | Yes | 23.50 µs |
+| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | Yes | 32.85 µs |
+| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | Yes | 39.45 µs |
+| IPC 2000 Blocks instance 5 | 12 | Yes | Yes | Yes | 33.50 µs |
 
 An intentionally corrupted instance omitted the `pick-up B` prerequisite from
 `stack B on A`. The planner produced the graph-consistent but semantically
