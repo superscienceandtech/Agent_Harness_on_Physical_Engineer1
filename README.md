@@ -67,3 +67,23 @@ The adapter contract is defined in `docs/ROLE_SCOPE.md`.
 Malformed requests are reported as `INVALID_INPUT`. Solver failures and
 unexpected exceptions are reported separately. Successful status values require
 independent validation.
+
+## Harness adapter
+
+The repository has no separate agent/harness implementation. The existing
+dictionary adapter is the integration boundary:
+
+```python
+IntegrationAdapter().solve({
+    "problem_type": "linear",  # default
+    "name": "beam",
+    "variables": {"width": {"lower_bound": 0.1, "upper_bound": 2.0}},
+    "constraints": [],
+    "objective": {"coefficients": {"width": 1.0}, "sense": "min"},
+})
+```
+
+CP-SAT examples can use `problem_type` values `assignment`,
+`resource_allocation`, or `schedule`. Invalid structures, infeasible models,
+timeouts, and solver exceptions remain in the structured result contract and
+are never reported as successful.

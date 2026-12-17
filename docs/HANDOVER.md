@@ -37,6 +37,11 @@ The harness must:
 - Supply engineering formulas and limits separately.
 - Map units before constructing the optimization model.
 
+The repository does not contain a separate team agent or harness package.
+`IntegrationAdapter.solve(request)` is therefore the available harness boundary:
+it accepts the existing linear model dictionary contract and routes supported
+CP-SAT dictionaries in the same JSON-serializable result shape.
+
 ## Known limitations
 
 - No official PLE formulas or hidden task formats are implemented.
@@ -45,7 +50,6 @@ The harness must:
 - Direct engineering validation must use authorized formulas supplied by the team.
 
 ## Stable dictionary request
-
 `IntegrationAdapter.solve(request)` accepts:
 
 - `name`: non-empty model name.
@@ -54,6 +58,16 @@ The harness must:
 - `objective`: coefficients, sense, and optional constant.
 - `timeout_seconds`: optional solver timeout.
 - `parameters`: optional solver-specific parameters.
+
+CP-SAT problem routing uses `problem_type`:
+
+- `assignment` with `costs`.
+- `resource_allocation` with `values`, `weights`, and `capacity`.
+- `schedule` or `single_machine_schedule` with `durations` and optional
+  `deadlines`.
+
+`problem_type` defaults to `linear`. Method or request `timeout_seconds`
+overrides apply to both the SciPy and CP-SAT paths.
 
 Malformed structure is returned as `INVALID_INPUT`. Unexpected exceptions are
 returned as `ERROR`. Timeout and parameter overrides do not change the result

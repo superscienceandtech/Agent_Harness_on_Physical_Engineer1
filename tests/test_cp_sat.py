@@ -43,6 +43,11 @@ def test_assignment_timeout_must_be_positive():
     assert result.status == SolverStatus.INVALID_INPUT
 
 
+def test_assignment_short_timeout_maps_without_solver_api_error():
+    result = solve_assignment([[1.0, 2.0], [3.0, 4.0]], timeout_seconds=0.000001)
+    assert result.status in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE, SolverStatus.TIMEOUT)
+
+
 def test_assignment_rejects_rectangular_matrix():
     result = solve_assignment([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
     assert result.status == SolverStatus.INVALID_INPUT

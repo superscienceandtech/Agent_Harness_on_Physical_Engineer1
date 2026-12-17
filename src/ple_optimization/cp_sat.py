@@ -24,7 +24,9 @@ def _map_cp_status(
     if status == cp_model.MODEL_INVALID:
         return SolverStatus.INVALID_INPUT
     if status == cp_model.UNKNOWN:
-        if solver.wall_time() >= timeout_seconds * 0.95:
+        wall_time = solver.wall_time
+        elapsed = wall_time() if callable(wall_time) else float(wall_time)
+        if elapsed >= timeout_seconds * 0.95:
             return SolverStatus.TIMEOUT
         return SolverStatus.UNKNOWN
     return SolverStatus.UNKNOWN
