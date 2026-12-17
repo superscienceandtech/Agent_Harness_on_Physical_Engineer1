@@ -31,6 +31,8 @@ milestones are a basic task planner (Dec 18) and multi-step planning/execution
 - A small runnable example in `examples/basic_plan.py`.
 - An end-to-end JSON request/plan/verifier example in
   `examples/service_contract_demo.py`.
+- A planner-to-optimization callback bridge and mock example in
+  `src/optimization_handoff.py` and `examples/optimization_handoff_demo.py`.
 
 The planner does not execute task actions, interpret evidence, or call external
 tools. Completion and replan behavior is documented in
@@ -69,6 +71,7 @@ Rini's step-by-step Bangla instructions are in `START_HERE_BANGLA.md`.
 python .\examples\basic_plan.py
 python .\examples\runtime_handoff_demo.py
 python .\examples\service_contract_demo.py
+python .\examples\optimization_handoff_demo.py
 python -m unittest discover -s tests -v
 python .\evaluations\run_public_cases.py
 python .\evaluations\profile_scaling.py

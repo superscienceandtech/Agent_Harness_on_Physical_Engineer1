@@ -14,6 +14,8 @@ remote or shared with the rest of the team.
   verification in host-provided callbacks.
 - `examples/` — basic planning and mock runtime/recovery examples.
 - `examples/service_contract_demo.py` — complete JSON request/plan/verifier flow.
+- `src/optimization_handoff.py` and `examples/optimization_handoff_demo.py` —
+  injected optimizer callback bridge and mock decision-task example.
 - `evaluations/` and `reports/` — manually translated IPC Blocks cases and
   local latency profiles.
 - `tests/` — 23 standard-library regression cases.
@@ -36,6 +38,7 @@ From this folder in PowerShell:
 python .\examples\basic_plan.py
 python .\examples\runtime_handoff_demo.py
 python .\examples\service_contract_demo.py
+python .\examples\optimization_handoff_demo.py
 python -m unittest discover -s tests -v
 python .\evaluations\run_public_cases.py
 python .\evaluations\profile_scaling.py

@@ -17,12 +17,14 @@
   setup guide for Rini.
 - Add a dated milestone status note with remaining integration dependencies.
 - Document the proposed planner-to-optimization adapter boundary.
+- Add a dependency-free callback bridge for optimizer decision steps.
 
 ## Validation
 
 - 23 standard-library regression tests passed in the local project.
 - The service contract example was run and returned a successful completion
   response for its verified first step.
+- The optimizer handoff demo was run and reported one completed decision task.
 - Three manually translated IPC Blocks instances pass the included local
   simulator; evaluation details are in `docs/evaluation_report.md`.
 
@@ -30,6 +32,8 @@
 
 - The team's runtime and verifier source were not available. The adapter uses
   callbacks and is not end-to-end integration with the team application.
+- The existing regression suite has not been rerun after adding the optimizer
+  handoff bridge; the new bridge currently has a runnable mock example.
 - The IPC cases are manually translated and are not a full PDDL parser or full
   IPC benchmark run. Timing numbers are local microbenchmarks.
 - Please confirm the JSON contract and namespaced task IDs before wiring this

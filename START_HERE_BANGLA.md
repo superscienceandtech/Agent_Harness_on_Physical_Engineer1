@@ -16,8 +16,9 @@
    powershell -ExecutionPolicy Bypass -File .\run_all.ps1
    ```
 
-Scriptটি examples, ২৩টি regression test, public-task evaluation এবং scaling
-profile চালাবে। কোনো ধাপে error হলে সেই ধাপের নামসহ থেমে যাবে। সব শেষ হলে
+Scriptটি planning এবং optimizer handoff examples, ২৩টি regression test,
+public-task evaluation এবং scaling profile চালাবে। কোনো ধাপে error হলে সেই
+ধাপের নামসহ থেমে যাবে। সব শেষ হলে
 `All local project steps finished.` দেখাবে।
 
 ## শুধু planner demo চালাতে

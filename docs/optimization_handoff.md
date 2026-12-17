@@ -61,6 +61,11 @@ All other statuses, missing validation evidence, or invalid input should fail
 the step criteria. The runtime can then stop or request bounded replanning.
 Solver errors must not be reported as successful decisions.
 
+`src/optimization_handoff.py` implements this policy without importing the
+optimization package. Its task-ID-to-request mapping and injected solver
+callback can be used by the host now; `examples/optimization_handoff_demo.py`
+shows the same boundary with a mock result.
+
 ## Proposed host callback
 
 The host can inject a mapping without adding a solver dependency to the planner:
