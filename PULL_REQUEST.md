@@ -19,6 +19,7 @@
 - Document the proposed planner-to-optimization adapter boundary.
 - Add a dependency-free callback bridge for optimizer decision steps.
 - Return structured stop reports when host fingerprint/replan callbacks fail.
+- Reject verifier criteria keys that are not declared for the planned step.
 - Record the live solver package requirements separately from the dependency-free
   planner and mock workflow.
 
@@ -40,8 +41,9 @@
 
 - The team's runtime and verifier source were not available. The adapter uses
   callbacks and is not end-to-end integration with the team application.
-- The existing regression suite has not been rerun after adding the optimizer
-  handoff bridge; the new bridge currently has a runnable mock example.
+- The existing regression suite has not been rerun after the optimizer bridge,
+  callback error handling, and strict verifier-key changes; the updated service
+  and optimizer examples have been run.
 - The IPC cases are manually translated and are not a full PDDL parser or full
   IPC benchmark run. Timing numbers are local microbenchmarks.
 - Please confirm the JSON contract and namespaced task IDs before wiring this

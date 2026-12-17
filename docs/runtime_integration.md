@@ -55,6 +55,8 @@ execution capability.
 
 The JSON wire format is version 1. It requires non-empty completion criteria
 and checks that every prerequisite appears earlier than the dependent step.
+The service rejects verifier keys that are not declared by the step; missing
+keys remain unmet criteria and cannot complete the step.
 Request, plan, verifier, and completion-response schemas are in
 `schemas/goal-request-v1.schema.json`, `schemas/plan-v1.schema.json`,
 `schemas/verification-v1.schema.json`, and

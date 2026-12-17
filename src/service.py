@@ -5,7 +5,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from .planner import PlanStep, build_plan, decompose_goal, evaluate_step_completion
+from .planner import (
+    PlanStep,
+    PlanningError,
+    build_plan,
+    decompose_goal,
+    evaluate_step_completion,
+)
 from .serialization import (
     goal_request_from_dict,
     plan_to_dict,
@@ -35,6 +41,12 @@ def check_step_result(
         verifier_payload,
         expected_task_id=step.task_id,
     )
+    unexpected = set(criterion_results) - set(step.completion_criteria)
+    if unexpected:
+        raise PlanningError(
+            f"verification contains unknown criteria for {step.task_id!r}: "
+            f"{', '.join(sorted(unexpected))}"
+        )
     completion = evaluate_step_completion(step, criterion_results)
     return {
         "schema_version": COMPLETION_RESPONSE_SCHEMA_VERSION,
