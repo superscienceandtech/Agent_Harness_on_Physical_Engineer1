@@ -2,7 +2,7 @@
 
 ## Scope and method
 
-The planner was evaluated on four Blocks-World problems from the IPC 2000
+The planner was evaluated on five Blocks-World problems from the IPC 2000
 `blocks-strips-typed` collection. The repository provides the IPC instances,
 and its domain description defines `pick-up`, `put-down`, `stack`, and `unstack`
 preconditions and effects. The evaluation translates each problem into explicit
@@ -19,10 +19,11 @@ excludes action simulation, verifier time, and runtime/tool overhead.
 
 | Case | Steps | Actions applicable | Goal reached | Median planner latency |
 | --- | ---: | --- | --- | ---: |
-| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 18.95 µs |
+| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 18.50 µs |
 | IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 23.40 µs |
-| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 33.70 µs |
-| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | 40.05 µs |
+| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 34.05 µs |
+| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | 79.60 µs |
+| IPC 2000 Blocks instance 5 | 12 | Yes | Yes | 45.05 µs |
 
 An intentionally corrupted instance omitted the `pick-up B` prerequisite from
 `stack B on A`. The planner produced the graph-consistent but semantically
@@ -79,7 +80,7 @@ python evaluations/profile_scaling.py
 
 ## Limits on conclusions
 
-- These are four manually translated instances from one public domain, not a
+- These are five manually translated instances from one public domain, not a
   full PDDL benchmark run.
 - The local action simulator covers only the four Blocks-STRIPS operators used
   by these cases.

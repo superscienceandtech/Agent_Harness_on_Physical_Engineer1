@@ -212,6 +212,34 @@ CASES = (
             ("stack_a_e", "Stack A on E", ("stack", "A", "E")),
         ),
     ),
+    make_case(
+        case_id="ipc2000_blocks_instance_5",
+        source_problem=(
+            "https://github.com/potassco/pddl-instances/blob/master/"
+            "ipc-2000/domains/blocks-strips-typed/instances/instance-5.pddl"
+        ),
+        description="Rebuild five blocks as a tower in a new order",
+        initial_state=BlocksState(
+            on={"B": "A", "A": "D"},
+            on_table={"D", "E", "C"},
+            clear={"B", "E", "C"},
+        ),
+        goal_on={"D": "C", "C": "B", "B": "A", "A": "E"},
+        actions=(
+            ("unstack_b_a", "Unstack B from A", ("unstack", "B", "A")),
+            ("put_b_down", "Put B on the table", ("put-down", "B")),
+            ("unstack_a_d", "Unstack A from D", ("unstack", "A", "D")),
+            ("put_a_down", "Put A on the table", ("put-down", "A")),
+            ("pick_a", "Pick up A", ("pick-up", "A")),
+            ("stack_a_e", "Stack A on E", ("stack", "A", "E")),
+            ("pick_b", "Pick up B", ("pick-up", "B")),
+            ("stack_b_a", "Stack B on A", ("stack", "B", "A")),
+            ("pick_c", "Pick up C", ("pick-up", "C")),
+            ("stack_c_b", "Stack C on B", ("stack", "C", "B")),
+            ("pick_d", "Pick up D", ("pick-up", "D")),
+            ("stack_d_c", "Stack D on C", ("stack", "D", "C")),
+        ),
+    ),
 )
 
 
