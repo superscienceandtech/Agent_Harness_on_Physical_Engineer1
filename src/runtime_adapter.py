@@ -168,17 +168,17 @@ def run_plan(
                 )
 
             completed_snapshot = tuple(sorted(completed))
-            if fingerprint_state is not None:
-                fingerprint = fingerprint_state(
-                    active_tasks, step, completion, completed_snapshot
-                )
-            else:
-                fingerprint = (
-                    f"completed={','.join(completed_snapshot)}|"
-                    f"failed={step.task_id}|"
-                    f"unmet={','.join(completion.unmet_criteria)}"
-                )
             try:
+                if fingerprint_state is not None:
+                    fingerprint = fingerprint_state(
+                        active_tasks, step, completion, completed_snapshot
+                    )
+                else:
+                    fingerprint = (
+                        f"completed={','.join(completed_snapshot)}|"
+                        f"failed={step.task_id}|"
+                        f"unmet={','.join(completion.unmet_criteria)}"
+                    )
                 active_tasks = tuple(
                     replan_callback(
                         active_tasks,
@@ -206,6 +206,24 @@ def run_plan(
                         f"executor/verifier callback failed ({callback_error}); {error}"
                         if callback_error
                         else str(error)
+                    ),
+                )
+            except Exception as error:
+                return ExecutionReport(
+                    status="stopped",
+                    completed_task_ids=tuple(sorted(completed)),
+                    executed_task_ids=tuple(executed),
+                    failed_task_id=step.task_id,
+                    unmet_criteria=completion.unmet_criteria,
+                    replan_count=guard.replan_count,
+                    planned_step_count=planned_steps,
+                    attempt_counts=attempts,
+                    planner_latency_us=round(planner_time_ns / 1000, 2),
+                    message=(
+                        f"replanning callback failed ({callback_error}); "
+                        f"{type(error).__name__}: {error}"
+                        if callback_error
+                        else f"replan setup failed: {type(error).__name__}: {error}"
                     ),
                 )
             replan_requested = True

@@ -18,6 +18,7 @@
 - Add a dated milestone status note with remaining integration dependencies.
 - Document the proposed planner-to-optimization adapter boundary.
 - Add a dependency-free callback bridge for optimizer decision steps.
+- Return structured stop reports when host fingerprint/replan callbacks fail.
 - Record the live solver package requirements separately from the dependency-free
   planner and mock workflow.
 

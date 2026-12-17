@@ -37,6 +37,9 @@ replacement = guard.replan(
 - `replan(fingerprint, tasks)` refuses an empty fingerprint, an already-seen
   fingerprint, or a request after the replan limit. On acceptance, it generates
   a new deterministic plan and records the fingerprint.
+- If the host's state-fingerprint or replan callback raises an exception,
+  `run_plan` returns a `stopped` report with the callback error instead of
+  letting the exception escape the runtime boundary.
 - Fingerprints must describe the relevant execution state in a stable form.
   Include completed task IDs and a normalized failure/result code. If the
   runtime omits relevant state, loop detection can miss a repeated situation;
