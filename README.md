@@ -44,7 +44,7 @@ tools. Completion and replan behavior is documented in
 `docs/completion_and_replanning.md`; integration with the team's actual runtime
 and broader benchmark coverage remain later milestones.
 
-Five manually translated IPC Blocks instances and one IPC Logistics instance
+Five manually translated IPC Blocks instances and two IPC Logistics instances
 pass their local action simulators. Their task orders reproduce across 20 input
 rotations. Blocks plan lengths match a breadth-first shortest-plan baseline;
 the injected dependency fault also documents guarded recovery. Results and

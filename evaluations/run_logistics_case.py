@@ -99,6 +99,7 @@ class LogisticsState:
 
 @dataclass(frozen=True)
 class LogisticsCase:
+    case_id: str
     goal: Goal
     subtasks: tuple[Subtask, ...]
     action_by_id: dict[str, tuple[str, ...]]
@@ -148,6 +149,7 @@ def make_instance_1() -> LogisticsCase:
         for suffix in (1, 2)
     }
     return LogisticsCase(
+        case_id="ipc1998_logistics_instance_1",
         goal=goal,
         subtasks=tuple(subtasks),
         action_by_id=action_by_id,
@@ -183,6 +185,97 @@ def make_instance_1() -> LogisticsCase:
     )
 
 
+def make_instance_2() -> LogisticsCase:
+    goal = Goal(
+        "ipc1998_logistics_instance_2",
+        "Deliver packages 5, 4, and 3 to their specified locations",
+    )
+    actions = (
+        ("p5_load", "Load package5 into truck5", ("load-truck", "package5", "truck5", "city2-1")),
+        ("p5_drive", "Drive truck5 to city2-2", ("drive-truck", "truck5", "city2-1", "city2-2", "city2")),
+        ("p5_truck_unload", "Unload package5 at city2-2", ("unload-truck", "package5", "truck5", "city2-2")),
+        ("p5_plane_fly_in", "Fly plane1 to city2-2", ("fly-airplane", "plane1", "city3-2", "city2-2")),
+        ("p5_plane_load", "Load package5 into plane1", ("load-airplane", "package5", "plane1", "city2-2")),
+        ("p5_plane_fly_out", "Fly plane1 to city3-2", ("fly-airplane", "plane1", "city2-2", "city3-2")),
+        ("p5_plane_unload", "Unload package5 at city3-2", ("unload-airplane", "package5", "plane1", "city3-2")),
+        ("p4_plane_in", "Fly plane1 to city1-2", ("fly-airplane", "plane1", "city3-2", "city1-2")),
+        ("p4_plane_load", "Load package4 into plane1", ("load-airplane", "package4", "plane1", "city1-2")),
+        ("p4_plane_out", "Fly plane1 to city2-2", ("fly-airplane", "plane1", "city1-2", "city2-2")),
+        ("p4_plane_unload", "Unload package4 at city2-2", ("unload-airplane", "package4", "plane1", "city2-2")),
+        ("p4_final_load", "Load package4 into truck5", ("load-truck", "package4", "truck5", "city2-2")),
+        ("p4_final_drive", "Drive truck5 to city2-1", ("drive-truck", "truck5", "city2-2", "city2-1", "city2")),
+        ("p4_final_unload", "Unload package4 at city2-1", ("unload-truck", "package4", "truck5", "city2-1")),
+        ("p3_truck_load", "Load package3 into truck4", ("load-truck", "package3", "truck4", "city1-1")),
+        ("p3_truck_drive", "Drive truck4 to city1-2", ("drive-truck", "truck4", "city1-1", "city1-2", "city1")),
+        ("p3_truck_unload", "Unload package3 at city1-2", ("unload-truck", "package3", "truck4", "city1-2")),
+        ("p3_plane_in", "Fly plane1 to city1-2", ("fly-airplane", "plane1", "city2-2", "city1-2")),
+        ("p3_plane_load", "Load package3 into plane1", ("load-airplane", "package3", "plane1", "city1-2")),
+        ("p3_plane_out", "Fly plane1 to city2-2", ("fly-airplane", "plane1", "city1-2", "city2-2")),
+        ("p3_plane_unload", "Unload package3 at city2-2", ("unload-airplane", "package3", "plane1", "city2-2")),
+        ("p3_final_drive_in", "Drive truck5 to city2-2", ("drive-truck", "truck5", "city2-1", "city2-2", "city2")),
+        ("p3_final_load", "Load package3 into truck5", ("load-truck", "package3", "truck5", "city2-2")),
+        ("p3_final_drive_out", "Drive truck5 to city2-1", ("drive-truck", "truck5", "city2-2", "city2-1", "city2")),
+        ("p3_final_unload", "Unload package3 at city2-1", ("unload-truck", "package3", "truck5", "city2-1")),
+    )
+    subtasks: list[Subtask] = []
+    action_by_id: dict[str, tuple[str, ...]] = {}
+    previous: str | None = None
+    for task_id, description, action in actions:
+        subtasks.append(
+            Subtask(
+                subtask_id=task_id,
+                description=description,
+                depends_on=(previous,) if previous else (),
+                completion_criteria=(f"verified:{task_id}",),
+            )
+        )
+        action_by_id[task_id] = action
+        previous = task_id
+
+    locations = {
+        f"city{city}-{suffix}": f"city{city}"
+        for city in range(1, 4)
+        for suffix in (1, 2)
+    }
+    return LogisticsCase(
+        case_id="ipc1998_logistics_instance_2",
+        goal=goal,
+        subtasks=tuple(subtasks),
+        action_by_id=action_by_id,
+        initial=LogisticsState(
+            at={
+                "plane1": "city3-2",
+                "truck6": "city3-1",
+                "truck5": "city2-1",
+                "truck4": "city1-1",
+                "truck3": "city3-2",
+                "truck2": "city1-2",
+                "truck1": "city2-2",
+                "package5": "city2-1",
+                "package4": "city1-2",
+                "package3": "city1-1",
+                "package2": "city2-2",
+                "package1": "city2-1",
+            },
+            in_vehicle={},
+            in_city=locations,
+            packages=frozenset(f"package{index}" for index in range(1, 6)),
+            trucks=frozenset(f"truck{index}" for index in range(1, 7)),
+            airplanes=frozenset({"plane1"}),
+            airports=frozenset(f"city{city}-2" for city in range(1, 4)),
+        ),
+        goal_at={
+            "package5": "city3-2",
+            "package4": "city2-1",
+            "package3": "city2-1",
+        },
+        source_problem=(
+            "https://github.com/potassco/pddl-instances/blob/master/"
+            "ipc-1998/domains/logistics-round-2-strips/instances/instance-2.pddl"
+        ),
+    )
+
+
 def evaluate(case: LogisticsCase) -> dict[str, object]:
     tasks = decompose_goal(case.goal, case.subtasks)
     plan = build_plan(tasks)
@@ -212,7 +305,7 @@ def evaluate(case: LogisticsCase) -> dict[str, object]:
         latencies.append(time.perf_counter_ns() - start)
 
     return {
-        "case_id": "ipc1998_logistics_instance_1",
+        "case_id": case.case_id,
         "source_problem": case.source_problem,
         "result": "valid" if failure is None and goal_reached and len(applied) == plan.task_count else "invalid",
         "step_count": plan.task_count,
@@ -227,11 +320,11 @@ def evaluate(case: LogisticsCase) -> dict[str, object]:
 
 
 def main() -> None:
-    result = evaluate(make_instance_1())
+    results = [evaluate(make_instance_1()), evaluate(make_instance_2())]
     output = Path(__file__).resolve().parents[1] / "reports" / "logistics_public_evaluation.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(result, indent=2))
+    output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(results, indent=2))
     print(f"Saved report: {output}")
 
 
