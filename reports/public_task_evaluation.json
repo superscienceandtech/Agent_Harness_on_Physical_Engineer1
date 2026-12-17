@@ -12,92 +12,268 @@
       "ipc2000_blocks_instance_1.pick_d",
       "ipc2000_blocks_instance_1.stack_d_c"
     ],
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
+    "bfs_shortest_actions": [
+      [
+        "pick-up",
+        "B"
+      ],
+      [
+        "stack",
+        "B",
+        "A"
+      ],
+      [
+        "pick-up",
+        "C"
+      ],
+      [
+        "stack",
+        "C",
+        "B"
+      ],
+      [
+        "pick-up",
+        "D"
+      ],
+      [
+        "stack",
+        "D",
+        "C"
+      ]
+    ],
+    "bfs_optimal_step_count": 6,
+    "planner_step_overhead": 0,
+    "bfs_states_expanded": 108,
     "actions_applied": 6,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 18.5
+    "planner_median_latency_us_50_runs": 26.1
   },
   {
     "case_id": "ipc2000_blocks_instance_3",
     "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-3.pddl",
     "result": "valid",
-    "step_count": 8,
+    "step_count": 6,
     "planned_order": [
       "ipc2000_blocks_instance_3.unstack_c_b",
-      "ipc2000_blocks_instance_3.put_c_down",
-      "ipc2000_blocks_instance_3.pick_c",
       "ipc2000_blocks_instance_3.stack_c_d",
       "ipc2000_blocks_instance_3.pick_b",
       "ipc2000_blocks_instance_3.stack_b_c",
       "ipc2000_blocks_instance_3.pick_a",
       "ipc2000_blocks_instance_3.stack_a_b"
     ],
-    "actions_applied": 8,
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
+    "bfs_shortest_actions": [
+      [
+        "unstack",
+        "C",
+        "B"
+      ],
+      [
+        "stack",
+        "C",
+        "D"
+      ],
+      [
+        "pick-up",
+        "B"
+      ],
+      [
+        "stack",
+        "B",
+        "C"
+      ],
+      [
+        "pick-up",
+        "A"
+      ],
+      [
+        "stack",
+        "A",
+        "B"
+      ]
+    ],
+    "bfs_optimal_step_count": 6,
+    "planner_step_overhead": 0,
+    "bfs_states_expanded": 93,
+    "actions_applied": 6,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 23.4
+    "planner_median_latency_us_50_runs": 20.2
   },
   {
     "case_id": "ipc2000_blocks_instance_2",
     "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-2.pddl",
     "result": "valid",
-    "step_count": 12,
+    "step_count": 10,
     "planned_order": [
       "ipc2000_blocks_instance_2.unstack_b_c",
       "ipc2000_blocks_instance_2.put_b_down",
       "ipc2000_blocks_instance_2.unstack_c_a",
       "ipc2000_blocks_instance_2.put_c_down",
       "ipc2000_blocks_instance_2.unstack_a_d",
-      "ipc2000_blocks_instance_2.put_a_down",
-      "ipc2000_blocks_instance_2.pick_a",
       "ipc2000_blocks_instance_2.stack_a_b",
       "ipc2000_blocks_instance_2.pick_c",
       "ipc2000_blocks_instance_2.stack_c_a",
       "ipc2000_blocks_instance_2.pick_d",
       "ipc2000_blocks_instance_2.stack_d_c"
     ],
-    "actions_applied": 12,
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
+    "bfs_shortest_actions": [
+      [
+        "unstack",
+        "B",
+        "C"
+      ],
+      [
+        "put-down",
+        "B"
+      ],
+      [
+        "unstack",
+        "C",
+        "A"
+      ],
+      [
+        "put-down",
+        "C"
+      ],
+      [
+        "unstack",
+        "A",
+        "D"
+      ],
+      [
+        "stack",
+        "A",
+        "B"
+      ],
+      [
+        "pick-up",
+        "C"
+      ],
+      [
+        "stack",
+        "C",
+        "A"
+      ],
+      [
+        "pick-up",
+        "D"
+      ],
+      [
+        "stack",
+        "D",
+        "C"
+      ]
+    ],
+    "bfs_optimal_step_count": 10,
+    "planner_step_overhead": 0,
+    "bfs_states_expanded": 91,
+    "actions_applied": 10,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 34.05
+    "planner_median_latency_us_50_runs": 28.75
   },
   {
     "case_id": "ipc2000_blocks_instance_4",
     "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-4.pddl",
     "result": "valid",
-    "step_count": 14,
+    "step_count": 12,
     "planned_order": [
       "ipc2000_blocks_instance_4.unstack_c_e",
       "ipc2000_blocks_instance_4.put_c_down",
+      "ipc2000_blocks_instance_4.pick_d",
+      "ipc2000_blocks_instance_4.stack_d_c",
       "ipc2000_blocks_instance_4.unstack_e_b",
       "ipc2000_blocks_instance_4.put_e_down",
       "ipc2000_blocks_instance_4.unstack_b_a",
-      "ipc2000_blocks_instance_4.put_b_down",
-      "ipc2000_blocks_instance_4.pick_d",
-      "ipc2000_blocks_instance_4.stack_d_c",
-      "ipc2000_blocks_instance_4.pick_b",
       "ipc2000_blocks_instance_4.stack_b_d",
       "ipc2000_blocks_instance_4.pick_e",
       "ipc2000_blocks_instance_4.stack_e_b",
       "ipc2000_blocks_instance_4.pick_a",
       "ipc2000_blocks_instance_4.stack_a_e"
     ],
-    "actions_applied": 14,
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
+    "bfs_shortest_actions": [
+      [
+        "unstack",
+        "C",
+        "E"
+      ],
+      [
+        "put-down",
+        "C"
+      ],
+      [
+        "pick-up",
+        "D"
+      ],
+      [
+        "stack",
+        "D",
+        "C"
+      ],
+      [
+        "unstack",
+        "E",
+        "B"
+      ],
+      [
+        "put-down",
+        "E"
+      ],
+      [
+        "unstack",
+        "B",
+        "A"
+      ],
+      [
+        "stack",
+        "B",
+        "D"
+      ],
+      [
+        "pick-up",
+        "E"
+      ],
+      [
+        "stack",
+        "E",
+        "B"
+      ],
+      [
+        "pick-up",
+        "A"
+      ],
+      [
+        "stack",
+        "A",
+        "E"
+      ]
+    ],
+    "bfs_optimal_step_count": 12,
+    "planner_step_overhead": 0,
+    "bfs_states_expanded": 595,
+    "actions_applied": 12,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 79.6
+    "planner_median_latency_us_50_runs": 33.8
   },
   {
     "case_id": "ipc2000_blocks_instance_5",
     "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-5.pddl",
     "result": "valid",
-    "step_count": 12,
+    "step_count": 10,
     "planned_order": [
       "ipc2000_blocks_instance_5.unstack_b_a",
       "ipc2000_blocks_instance_5.put_b_down",
       "ipc2000_blocks_instance_5.unstack_a_d",
-      "ipc2000_blocks_instance_5.put_a_down",
-      "ipc2000_blocks_instance_5.pick_a",
       "ipc2000_blocks_instance_5.stack_a_e",
       "ipc2000_blocks_instance_5.pick_b",
       "ipc2000_blocks_instance_5.stack_b_a",
@@ -106,10 +282,63 @@
       "ipc2000_blocks_instance_5.pick_d",
       "ipc2000_blocks_instance_5.stack_d_c"
     ],
-    "actions_applied": 12,
+    "reproducibility_input_orders_checked": 20,
+    "plan_order_reproducible": true,
+    "bfs_shortest_actions": [
+      [
+        "unstack",
+        "B",
+        "A"
+      ],
+      [
+        "put-down",
+        "B"
+      ],
+      [
+        "unstack",
+        "A",
+        "D"
+      ],
+      [
+        "stack",
+        "A",
+        "E"
+      ],
+      [
+        "pick-up",
+        "B"
+      ],
+      [
+        "stack",
+        "B",
+        "A"
+      ],
+      [
+        "pick-up",
+        "C"
+      ],
+      [
+        "stack",
+        "C",
+        "B"
+      ],
+      [
+        "pick-up",
+        "D"
+      ],
+      [
+        "stack",
+        "D",
+        "C"
+      ]
+    ],
+    "bfs_optimal_step_count": 10,
+    "planner_step_overhead": 0,
+    "bfs_states_expanded": 715,
+    "actions_applied": 10,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 45.05
+    "planner_median_latency_us_50_runs": 37.8
   },
   {
     "case_id": "fault_injection_missing_dependency",
@@ -119,11 +348,14 @@
       "fault_case.z_pick_b"
     ],
     "invalid_reason": "stack precondition failed for B on A",
-    "rework": "Added pick-up prerequisite to stack task",
+    "rework": "Added pick-up prerequisite and replanned through BoundedReplanner",
     "reworked_order": [
       "fault_case.z_pick_b",
       "fault_case.a_stack_b_a"
     ],
-    "reworked_goal_reached": true
+    "reworked_goal_reached": true,
+    "guarded_replan_count": 1,
+    "repeated_state_replan_blocked": true,
+    "attempt_limit_blocked": true
   }
 ]
