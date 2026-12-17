@@ -29,6 +29,20 @@ preserves the branch and its commit history. Ask a repository admin for write
 access, then push the prepared branch and open a review. See
 `PUSH_BUNDLE_GUIDE.md` for the restore/push commands.
 
+## Local additions since the timeline review
+
+- Decision tasks can dispatch to an injected optimization solver while ordinary
+  action and verification tasks use host callbacks.
+- The mock workflow demonstrates accepted solver results, infeasible results,
+  and one bounded recovery after the host revises a request.
+- Resume progress has a versioned JSON snapshot and schema. The runtime rejects
+  unknown saved IDs and completed tasks whose prerequisites are not saved.
+- Runtime execution reports have versioned JSON serialization and validation.
+- The service rejects verifier criteria that were not declared by the step;
+  host replan callback failures return a `stopped` report.
+- The updated optimizer, resume, service, and runtime examples were run. The
+  full regression suite has not been rerun after these additions.
+
 ## Remaining work
 
 1. Confirm the proposed task/request contract with the runtime owner.
