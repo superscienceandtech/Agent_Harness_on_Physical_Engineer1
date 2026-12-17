@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.planner import Goal, Subtask, TaskType, decompose_goal
+from src.planner import BoundedReplanner, Goal, Subtask, TaskType, decompose_goal
 from src.runtime_adapter import run_plan
 from src.optimization_handoff import OptimizationHandoff
 
@@ -79,3 +79,46 @@ failed_report = run_plan(
     verify=infeasible_handoff.verify,
 )
 print(f"Infeasible solver result: {failed_report.status}")
+
+bad_request = {
+    **requests["allocation.solve"],
+    "constraints": [
+        {**requests["allocation.solve"]["constraints"][0], "rhs": 12}
+    ],
+}
+
+
+def solve_feasibility_model(request):
+    if request["constraints"][0]["rhs"] > request["variables"]["resource_a"]["upper_bound"]:
+        return {"status": "INFEASIBLE", "independent_validation": None}
+    return mock_solver(request)
+
+
+recovery_handoff = OptimizationHandoff(
+    {"allocation.solve": bad_request},
+    solve_feasibility_model,
+)
+
+
+def revise_request(current_tasks, failed_step, completion, completed_ids):
+    corrected_request = {
+        **bad_request,
+        "constraints": [
+            {**bad_request["constraints"][0], "rhs": 3}
+        ],
+    }
+    recovery_handoff.replace_request(failed_step.task_id, corrected_request)
+    return current_tasks
+
+
+recovered_report = run_plan(
+    tasks,
+    execute=recovery_handoff.execute,
+    verify=recovery_handoff.verify,
+    replanner=BoundedReplanner(max_replans=1, max_attempts_per_task=2),
+    replan_callback=revise_request,
+)
+print(
+    "Recovered after bounded replanning: "
+    f"{recovered_report.status} ({recovered_report.replan_count} replan)"
+)

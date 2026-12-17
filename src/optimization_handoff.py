@@ -55,6 +55,15 @@ class OptimizationHandoff:
             raise PlanningError("optimization solver must return an object")
         return dict(result)
 
+    def replace_request(self, task_id: str, request: Mapping[str, Any]) -> None:
+        """Replace a decision request after host-side rework or replanning."""
+
+        if task_id not in self._requests:
+            raise PlanningError(f"no optimization request is mapped to {task_id!r}")
+        if not isinstance(request, Mapping):
+            raise ValueError("replacement optimization request must be an object")
+        self._requests[task_id] = dict(request)
+
     @staticmethod
     def verify(step: PlanStep, result: Any) -> dict[str, bool]:
         """Pass every criterion only for an accepted, independently validated result."""
