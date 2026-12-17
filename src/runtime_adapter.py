@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+import math
 from time import perf_counter_ns
 from typing import Any
 
@@ -61,6 +62,101 @@ class ExecutionReport:
             "planner_latency_us": self.planner_latency_us,
             "message": self.message,
         }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> ExecutionReport:
+        """Validate a versioned runtime report received from a host."""
+
+        if not isinstance(payload, Mapping):
+            raise PlanningError("execution report must be a JSON object")
+        fields = {
+            "schema_version",
+            "status",
+            "completed_task_ids",
+            "executed_task_ids",
+            "failed_task_id",
+            "unmet_criteria",
+            "replan_count",
+            "planned_step_count",
+            "attempt_counts",
+            "planner_latency_us",
+            "message",
+        }
+        missing_fields = fields - set(payload)
+        unexpected_fields = set(payload) - fields
+        if missing_fields or unexpected_fields:
+            details = []
+            if missing_fields:
+                details.append("missing: " + ", ".join(sorted(missing_fields)))
+            if unexpected_fields:
+                details.append("unexpected: " + ", ".join(sorted(unexpected_fields)))
+            raise PlanningError("invalid execution report fields (" + "; ".join(details) + ")")
+        if type(payload.get("schema_version")) is not int or payload["schema_version"] != 1:
+            raise PlanningError("unsupported execution report schema_version")
+        valid_statuses = {"completed", "invalid_plan", "blocked", "stopped", "needs_replan"}
+        status = payload.get("status")
+        if not isinstance(status, str) or status not in valid_statuses:
+            raise PlanningError(f"invalid execution report status: {status!r}")
+
+        def read_ids(field: str) -> tuple[str, ...]:
+            values = payload.get(field)
+            if not isinstance(values, list) or any(
+                not isinstance(value, str) or not value.strip() for value in values
+            ):
+                raise PlanningError(f"execution report {field} must be a list of non-empty strings")
+            return tuple(values)
+
+        completed = read_ids("completed_task_ids")
+        executed = read_ids("executed_task_ids")
+        unmet = read_ids("unmet_criteria")
+        failed_task_id = payload.get("failed_task_id")
+        if failed_task_id is not None and (
+            not isinstance(failed_task_id, str) or not failed_task_id.strip()
+        ):
+            raise PlanningError("execution report failed_task_id must be a non-empty string or null")
+
+        replan_count = payload.get("replan_count")
+        planned_step_count = payload.get("planned_step_count")
+        if any(
+            type(value) is not int or value < 0
+            for value in (replan_count, planned_step_count)
+        ):
+            raise PlanningError("execution report counts must be non-negative integers")
+
+        attempt_counts = payload.get("attempt_counts")
+        if not isinstance(attempt_counts, Mapping) or any(
+            not isinstance(task_id, str)
+            or not task_id.strip()
+            or type(count) is not int
+            or count < 0
+            for task_id, count in attempt_counts.items()
+        ):
+            raise PlanningError("execution report attempt_counts must map task IDs to non-negative integers")
+
+        latency = payload.get("planner_latency_us")
+        if (
+            isinstance(latency, bool)
+            or not isinstance(latency, (int, float))
+            or not math.isfinite(float(latency))
+            or latency < 0
+        ):
+            raise PlanningError("execution report planner_latency_us must be finite and non-negative")
+        message = payload.get("message")
+        if message is not None and not isinstance(message, str):
+            raise PlanningError("execution report message must be a string or null")
+
+        return cls(
+            status=status,
+            completed_task_ids=completed,
+            executed_task_ids=executed,
+            failed_task_id=failed_task_id,
+            unmet_criteria=unmet,
+            replan_count=replan_count,
+            planned_step_count=planned_step_count,
+            attempt_counts=dict(attempt_counts),
+            planner_latency_us=float(latency),
+            message=message,
+        )
 
 
 def run_plan(

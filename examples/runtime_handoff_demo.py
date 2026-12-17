@@ -89,4 +89,7 @@ print(f"Planner time: {report.planner_latency_us} µs")
 if report.message:
     print(f"Message: {report.message}")
 print("Execution report JSON:")
-print(json.dumps(report.to_dict(), indent=2))
+report_payload = report.to_dict()
+restored_report = ExecutionReport.from_dict(report_payload)
+print(json.dumps(report_payload, indent=2))
+print(f"Restored report status: {restored_report.status}")

@@ -40,7 +40,8 @@ tools.
 - Plan creation latency, executed step count, and end-to-end task latency.
 
 `ExecutionReport.to_dict()` returns the versioned JSON runtime outcome described
-by `schemas/execution-report-v1.schema.json`. Hosts can persist this report next
+by `schemas/execution-report-v1.schema.json`; `ExecutionReport.from_dict()`
+validates reports received back from a host. Hosts can persist the report next
 to the resume-state snapshot for later review.
 
 ## Required integration checks

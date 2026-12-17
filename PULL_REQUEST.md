@@ -33,7 +33,7 @@
 - The service contract example was run and returned a successful completion
   response for its verified first step.
 - The runtime recovery example was run and emitted an execution report matching
-  the new JSON field shape.
+  the new JSON field shape; it also round-tripped through report validation.
 - The optimizer handoff demo was run: validated `OPTIMAL` completed, while
   `INFEASIBLE` stopped with `needs_replan`.
 - The same example completed a mixed three-step action/decision/verification
@@ -50,8 +50,8 @@
 - The team's runtime and verifier source were not available. The adapter uses
   callbacks and is not end-to-end integration with the team application.
 - The existing regression suite has not been rerun after the optimizer bridge,
-  callback error handling, strict verifier-key change, and resume support; the
-  updated service, optimizer, and resume examples have been run.
+  callback error handling, strict verifier-key change, resume support, and
+  execution-report serialization; the updated demos have been run.
 - The IPC cases are manually translated and are not a full PDDL parser or full
   IPC benchmark run. Timing numbers are local microbenchmarks.
 - Please confirm the JSON contract and namespaced task IDs before wiring this
