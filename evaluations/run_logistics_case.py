@@ -316,6 +316,14 @@ def evaluate(case: LogisticsCase) -> dict[str, object]:
         "plan_order_reproducible": all(order == planned_order for order in order_checks),
         "planner_median_latency_us_50_runs": round(statistics.median(latencies) / 1000, 2),
         "planned_order": planned_order,
+        "planned_actions": [
+            {
+                "task_id": task_id,
+                "operator": case.action_by_id[task_id.split(".", 1)[1]][0],
+                "arguments": list(case.action_by_id[task_id.split(".", 1)[1]][1:]),
+            }
+            for task_id in planned_order
+        ],
     }
 
 
