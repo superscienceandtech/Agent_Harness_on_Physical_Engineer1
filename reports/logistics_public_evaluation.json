@@ -1,0 +1,27 @@
+{
+  "case_id": "ipc1998_logistics_instance_1",
+  "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-1998/domains/logistics-round-2-strips/instances/instance-1.pddl",
+  "result": "valid",
+  "step_count": 13,
+  "actions_applied": 13,
+  "goal_reached": true,
+  "failure": null,
+  "reproducibility_input_orders_checked": 20,
+  "plan_order_reproducible": true,
+  "planner_median_latency_us_50_runs": 47.7,
+  "planned_order": [
+    "ipc1998_logistics_instance_1.load_p3",
+    "ipc1998_logistics_instance_1.drive_p3",
+    "ipc1998_logistics_instance_1.unload_p3",
+    "ipc1998_logistics_instance_1.load_p2",
+    "ipc1998_logistics_instance_1.drive_p2",
+    "ipc1998_logistics_instance_1.unload_p2",
+    "ipc1998_logistics_instance_1.load_p1_truck",
+    "ipc1998_logistics_instance_1.drive_p1",
+    "ipc1998_logistics_instance_1.unload_p1_truck",
+    "ipc1998_logistics_instance_1.fly_plane1",
+    "ipc1998_logistics_instance_1.load_p1_plane",
+    "ipc1998_logistics_instance_1.fly_p1",
+    "ipc1998_logistics_instance_1.unload_p1_plane"
+  ]
+}

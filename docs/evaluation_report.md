@@ -47,7 +47,22 @@ that dependency-graph validation cannot infer domain-specific preconditions by
 itself; a domain verifier is needed. These guard results cover this injected
 fault only and do not establish real-world fault frequency.
 
-The machine-readable run is in `reports/public_task_evaluation.json`.
+## Additional domain: IPC 1998 Logistics
+
+To check a second domain, one manually translated instance from the IPC 1998
+Logistics STRIPS collection was evaluated against the six public operators:
+load/unload truck, load/unload airplane, drive truck, and fly airplane. All 13
+planned actions passed the local precondition/effect simulator and all three
+package goals were reached. The task order stayed identical across 20 input
+rotations. No shortest-plan baseline was measured for Logistics, so its 13-step
+plan is only a valid plan, not a claim of optimality.
+
+| Case | Steps | Actions applicable | Goal reached | Order reproducible (20 input rotations) | Median planner latency |
+| --- | ---: | --- | --- | --- | ---: |
+| IPC 1998 Logistics instance 1 | 13 | Yes | Yes | Yes | 47.70 µs |
+
+Machine-readable outputs are in `reports/public_task_evaluation.json` and
+`reports/logistics_public_evaluation.json`.
 
 ## Scheduler scaling comparison
 
