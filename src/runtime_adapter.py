@@ -51,6 +51,7 @@ def run_plan(
     *,
     execute: Executor,
     verify: Verifier,
+    resume_completed_task_ids: Iterable[str] = (),
     replanner: BoundedReplanner | None = None,
     replan_callback: ReplanCallback | None = None,
     fingerprint_state: FingerprintBuilder | None = None,
@@ -66,6 +67,7 @@ def run_plan(
     guard = replanner or BoundedReplanner()
     active_tasks = tuple(tasks)
     completed: set[str] = set()
+    saved_completed = set(resume_completed_task_ids)
     executed: list[str] = []
     attempts: dict[str, int] = {}
     planned_steps = 0
@@ -94,6 +96,25 @@ def run_plan(
             planner_latency_us=round(planner_time_ns / 1000, 2),
             message=str(error),
         )
+
+    unknown_completed = saved_completed - {step.task_id for step in plan.steps}
+    if unknown_completed:
+        return ExecutionReport(
+            status="invalid_plan",
+            completed_task_ids=(),
+            executed_task_ids=(),
+            failed_task_id=None,
+            unmet_criteria=(),
+            replan_count=guard.replan_count,
+            planned_step_count=planned_steps,
+            attempt_counts=attempts,
+            planner_latency_us=round(planner_time_ns / 1000, 2),
+            message=(
+                "saved completed task IDs are absent from the current plan: "
+                + ", ".join(sorted(unknown_completed))
+            ),
+        )
+    completed.update(saved_completed)
 
     while True:
         replan_requested = False

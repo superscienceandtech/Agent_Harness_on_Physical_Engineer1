@@ -26,6 +26,7 @@ function Invoke-PythonStep {
 
 Invoke-PythonStep 'Basic planner example' @('.\examples\basic_plan.py')
 Invoke-PythonStep 'Runtime handoff example' @('.\examples\runtime_handoff_demo.py')
+Invoke-PythonStep 'Resume after interruption example' @('.\examples\resume_plan_demo.py')
 Invoke-PythonStep 'JSON service contract example' @('.\examples\service_contract_demo.py')
 Invoke-PythonStep 'Planner optimization handoff example' @('.\examples\optimization_handoff_demo.py')
 Invoke-PythonStep 'Regression tests' @('-m', 'unittest', 'discover', '-s', 'tests', '-v')

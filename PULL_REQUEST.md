@@ -20,6 +20,7 @@
 - Add a dependency-free callback bridge for optimizer decision steps.
 - Return structured stop reports when host fingerprint/replan callbacks fail.
 - Reject verifier criteria keys that are not declared for the planned step.
+- Resume a plan from host-persisted completed task IDs after interruption.
 - Record the live solver package requirements separately from the dependency-free
   planner and mock workflow.
 
@@ -32,6 +33,8 @@
   `INFEASIBLE` stopped with `needs_replan`.
 - The same example completed a mixed three-step action/decision/verification
   workflow through the dispatcher.
+- The resume example skipped its saved completed task and finished the remaining
+  dependency-ordered steps.
 - The same demo covers one bounded recovery after the host revises an infeasible
   request.
 - Three manually translated IPC Blocks instances pass the included local
@@ -42,8 +45,8 @@
 - The team's runtime and verifier source were not available. The adapter uses
   callbacks and is not end-to-end integration with the team application.
 - The existing regression suite has not been rerun after the optimizer bridge,
-  callback error handling, and strict verifier-key changes; the updated service
-  and optimizer examples have been run.
+  callback error handling, strict verifier-key change, and resume support; the
+  updated service, optimizer, and resume examples have been run.
 - The IPC cases are manually translated and are not a full PDDL parser or full
   IPC benchmark run. Timing numbers are local microbenchmarks.
 - Please confirm the JSON contract and namespaced task IDs before wiring this

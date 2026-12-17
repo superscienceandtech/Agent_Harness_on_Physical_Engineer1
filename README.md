@@ -20,6 +20,7 @@ milestones are a basic task planner (Dec 18) and multi-step planning/execution
 - Per-step completion criteria evaluated from verifier booleans.
 - Configurable retry/replan bounds and repeated-state loop detection.
 - Callback-based runtime handoff adapter with a local mock demo.
+- Resume support for host-persisted completed task IDs after interruption.
 - Host-supplied state fingerprints for loop detection across changing state.
 - Versioned JSON plan serialization and validation for runtime exchange.
 - JSON Schemas for goal requests, plans, verifier results, and completion
@@ -71,6 +72,7 @@ Rini's step-by-step Bangla instructions are in `START_HERE_BANGLA.md`.
 ```powershell
 python .\examples\basic_plan.py
 python .\examples\runtime_handoff_demo.py
+python .\examples\resume_plan_demo.py
 python .\examples\service_contract_demo.py
 python .\examples\optimization_handoff_demo.py
 python -m unittest discover -s tests -v

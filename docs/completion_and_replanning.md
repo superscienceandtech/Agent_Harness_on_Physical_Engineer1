@@ -47,6 +47,15 @@ replacement = guard.replan(
 - These limits bound planner requests and per-task attempts. They do not stop
   the wall clock or cancel an already-running external action.
 
+## Resume after interruption
+
+The host can pass saved successful task IDs through
+`resume_completed_task_ids` when calling `run_plan`. Those steps are skipped,
+and their dependents may continue once all other prerequisites are complete.
+Saved IDs must belong to the current plan; unknown IDs produce an
+`invalid_plan` report. The host owns durable storage and should persist an ID
+only after its verifier confirms every completion criterion.
+
 ## Deliberate boundaries
 
 The guard reports a limit or loop through `PlanningError`; the caller decides
