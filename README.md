@@ -44,10 +44,13 @@ tools. Completion and replan behavior is documented in
 `docs/completion_and_replanning.md`; integration with the team's actual runtime
 and broader benchmark coverage remain later milestones.
 
-Five manually translated IPC Blocks instances pass the local action simulator;
-results and limitations are in `docs/evaluation_report.md`. The mock runtime
-handoff contract is in `docs/runtime_integration.md`; the team's actual runtime
-is not present for end-to-end integration.
+Five manually translated IPC Blocks instances pass the local action simulator.
+Their task orders reproduce across 20 input rotations, and their plan lengths
+match a breadth-first shortest-plan baseline. The injected dependency fault also
+documents guarded recovery. Results and limits are in
+`docs/evaluation_report.md`. The mock runtime handoff contract is in
+`docs/runtime_integration.md`; the team's actual runtime is not present for
+end-to-end integration.
 
 ## Start on Windows
 
@@ -98,6 +101,6 @@ are ordered by their task IDs, so the same input always yields the same plan.
 ## Next milestones
 
 1. Confirm this proposed runtime contract with Yousuf.
-2. Add broader public-task coverage and collect a real baseline for comparison.
+2. Expand public-task coverage beyond the Blocks domain.
 3. Integrate with the runtime/verifier when that code is available; profile
    end-to-end steps and latency.

@@ -16,16 +16,25 @@ relations hold at the end. Planner latency is the median of 50 calls to
 excludes action simulation, verifier time, and runtime/tool overhead. The
 plan is also rebuilt for 20 rotations of its task input; reproducibility passes
 when every generated task order matches the initial plan.
+For an independent plan-quality baseline, a breadth-first search explores the
+same four action operators and returns a shortest plan for each small instance.
+The search records canonical `on`, `on-table`, `clear`, and `holding` state.
 
 ## Results
 
-| Case | Steps | Actions applicable | Goal reached | Order reproducible (20 input rotations) | Median planner latency |
-| --- | ---: | --- | --- | --- | ---: |
-| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | Yes | 18.50 µs |
-| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | Yes | 23.50 µs |
-| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | Yes | 32.85 µs |
-| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | Yes | 39.45 µs |
-| IPC 2000 Blocks instance 5 | 12 | Yes | Yes | Yes | 33.50 µs |
+| Case | Planner steps | BFS shortest steps | Extra steps | Actions applicable | Goal reached | Order reproducible (20 input rotations) | Median planner latency |
+| --- | ---: | ---: | --- | --- | --- | --- | ---: |
+| IPC 2000 Blocks instance 1 | 6 | 6 | 0 | Yes | Yes | Yes | 26.10 µs |
+| IPC 2000 Blocks instance 3 | 6 | 6 | 0 | Yes | Yes | Yes | 20.20 µs |
+| IPC 2000 Blocks instance 2 | 10 | 10 | 0 | Yes | Yes | Yes | 28.75 µs |
+| IPC 2000 Blocks instance 4 | 12 | 12 | 0 | Yes | Yes | Yes | 33.80 µs |
+| IPC 2000 Blocks instance 5 | 10 | 10 | 0 | Yes | Yes | Yes | 37.80 µs |
+
+The BFS comparison exposed two avoidable actions in each earlier hand-authored
+sequence for instances 2–5: a block was put down and later picked up before it
+could be stacked onto its target. Those steps were removed. The final task plans
+match the BFS shortest action count on all five cases; this result is limited to
+these small manually decomposed Blocks problems.
 
 An intentionally corrupted instance omitted the `pick-up B` prerequisite from
 `stack B on A`. The planner produced the graph-consistent but semantically
@@ -90,6 +99,8 @@ python evaluations/profile_scaling.py
   full PDDL benchmark run.
 - The local action simulator covers only the four Blocks-STRIPS operators used
   by these cases.
+- BFS independently searches the state space but uses the same local action
+  transition code; it is not a separate PDDL parser or implementation.
 - The sorted-list comparison is a local reference baseline, not a recorded
   pre-change production measurement or an independent planner comparison.
 - Latency values are single-machine microbenchmarks and do not establish
