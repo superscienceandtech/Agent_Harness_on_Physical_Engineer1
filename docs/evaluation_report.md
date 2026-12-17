@@ -1,0 +1,92 @@
+# Planner evaluation report
+
+## Scope and method
+
+The planner was evaluated on three small Blocks-World problems from the IPC 2000
+`blocks-strips-typed` collection. The repository provides the IPC instances,
+and its domain description defines `pick-up`, `put-down`, `stack`, and `unstack`
+preconditions and effects. The evaluation translates each problem into explicit
+action subtasks and prerequisite edges; it does not parse PDDL or claim to solve
+the whole IPC benchmark suite.
+
+For each case, the generated plan is applied to a local simulator of those four
+operators. A case passes only when all actions are applicable and the goal
+relations hold at the end. Planner latency is the median of 50 calls to
+`build_plan` on the same task graph, measured with `perf_counter_ns`; it
+excludes action simulation, verifier time, and runtime/tool overhead.
+
+## Results
+
+| Case | Steps | Actions applicable | Goal reached | Median planner latency |
+| --- | ---: | --- | --- | ---: |
+| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 19.85 µs |
+| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 25.80 µs |
+| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 33.90 µs |
+
+An intentionally corrupted instance omitted the `pick-up B` prerequisite from
+`stack B on A`. The planner produced the graph-consistent but semantically
+invalid order, and the action simulator rejected it because the stack
+precondition was false. Adding the missing edge fixed the order and the goal was
+reached. This demonstrates that dependency-graph validation cannot infer
+domain-specific preconditions by itself; a domain verifier is needed.
+
+The machine-readable run is in `reports/public_task_evaluation.json`.
+
+## Scheduler scaling comparison
+
+The previous sorted-list ready queue (`pop(0)` plus a full re-sort after each
+step) was replaced with a min-heap keyed by task ID. A comparison harness runs
+both schedulers on the same independent, chain, and three-layer DAGs. It
+confirms identical task orders, warms each scheduler three times, alternates
+measurement order, and records 15 measurements per scheduler and case. The
+table shows medians and the reference/heap ratio from the latest local run:
+
+| DAG shape | Tasks | Heap median | Heap p25–p75 | Reference median | Reference / heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Independent | 100 | 251.10 µs | 249.40–265.00 µs | 309.70 µs | 1.23× |
+| Independent | 500 | 1,386.60 µs | 1,276.90–1,769.60 µs | 3,017.60 µs | 2.18× |
+| Independent | 1,500 | 4,613.40 µs | 4,167.50–5,119.30 µs | 20,375.30 µs | 4.42× |
+| Chain | 100 | 265.90 µs | 260.50–284.00 µs | 273.90 µs | 1.03× |
+| Chain | 500 | 1,301.10 µs | 1,298.50–1,339.30 µs | 1,301.50 µs | 1.00× |
+| Chain | 1,500 | 4,055.00 µs | 4,028.40–4,330.90 µs | 4,338.80 µs | 1.07× |
+| Three-layer | 100 | 281.40 µs | 274.20–311.10 µs | 308.10 µs | 1.08× |
+| Three-layer | 500 | 1,373.60 µs | 1,368.10–1,376.90 µs | 2,214.70 µs | 1.61× |
+| Three-layer | 1,500 | 4,211.50 µs | 4,199.50–4,250.50 µs | 12,805.80 µs | 3.04× |
+
+This run used CPython 3.15.3 on 64-bit Windows 11. The reference recreates
+the prior queue strategy; it is not a captured production binary or an
+independent planner. These are planner-only measurements on one machine, not
+end-to-end runtime latency. The raw report records environment, timestamp,
+graph shape, repeat counts, medians, and percentile ranges in
+`reports/scaling_profile.json`.
+
+## Regression coverage
+
+Twenty-three standard-library `unittest` cases cover stable ordering for reordered
+inputs, duplicate and unknown IDs, mixed goals, cycles, completion criteria,
+attempt bounds, repeat-state detection, public task plans, and invalid-plan
+repair, runtime callback success/failure/recovery, and JSON plan round-trips and
+validation for goal requests, plans and verifier messages, state-aware runtime
+loop detection, and the end-to-end JSON service facade.
+Command:
+
+```powershell
+python -m unittest discover -s tests -v
+python evaluations/run_public_cases.py
+python evaluations/profile_scaling.py
+```
+
+## Limits on conclusions
+
+- These are three manually translated instances from one public domain, not a
+  full PDDL benchmark run.
+- The local action simulator covers only the four Blocks-STRIPS operators used
+  by these cases.
+- The sorted-list comparison is a local reference baseline, not a recorded
+  pre-change production measurement or an independent planner comparison.
+- Latency values are single-machine microbenchmarks and do not establish
+  end-to-end performance improvement.
+- No project runtime or verifier implementation was present for end-to-end
+  integration or profiling.
+- The injected missing-edge case is one observed failure mode; more evaluation
+  is needed before calling it a high-frequency failure.

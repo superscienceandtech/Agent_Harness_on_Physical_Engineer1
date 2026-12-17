@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ple-vanguard:replanner-state:v1",
+  "title": "PLE Vanguard Bounded Replanner State v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "max_replans",
+    "max_attempts_per_task",
+    "replan_count",
+    "attempt_counts",
+    "seen_state_fingerprints"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "max_replans": { "type": "integer", "minimum": 0 },
+    "max_attempts_per_task": { "type": "integer", "minimum": 1 },
+    "replan_count": { "type": "integer", "minimum": 0 },
+    "attempt_counts": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 1 }
+    },
+    "seen_state_fingerprints": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

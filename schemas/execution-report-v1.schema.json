@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ple-vanguard:execution-report:v1",
+  "title": "PLE Vanguard Execution Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "completed_task_ids",
+    "executed_task_ids",
+    "failed_task_id",
+    "unmet_criteria",
+    "replan_count",
+    "planned_step_count",
+    "attempt_counts",
+    "planner_latency_us",
+    "message"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "status": {
+      "enum": ["completed", "invalid_plan", "blocked", "stopped", "needs_replan"]
+    },
+    "completed_task_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "executed_task_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "failed_task_id": { "type": ["string", "null"] },
+    "unmet_criteria": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "replan_count": { "type": "integer", "minimum": 0 },
+    "planned_step_count": { "type": "integer", "minimum": 0 },
+    "attempt_counts": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "planner_latency_us": { "type": "number", "minimum": 0 },
+    "message": { "type": ["string", "null"] }
+  }
+}

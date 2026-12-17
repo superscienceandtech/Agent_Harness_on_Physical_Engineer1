@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ple-vanguard:resume-state:v1",
+  "title": "PLE Vanguard Resume State v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "goal_id", "completed_task_ids"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "goal_id": { "type": "string", "minLength": 1 },
+    "completed_task_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

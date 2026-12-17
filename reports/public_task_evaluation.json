@@ -1,0 +1,79 @@
+[
+  {
+    "case_id": "ipc2000_blocks_instance_1",
+    "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-1.pddl",
+    "result": "valid",
+    "step_count": 6,
+    "planned_order": [
+      "ipc2000_blocks_instance_1.pick_b",
+      "ipc2000_blocks_instance_1.stack_b_a",
+      "ipc2000_blocks_instance_1.pick_c",
+      "ipc2000_blocks_instance_1.stack_c_b",
+      "ipc2000_blocks_instance_1.pick_d",
+      "ipc2000_blocks_instance_1.stack_d_c"
+    ],
+    "actions_applied": 6,
+    "goal_reached": true,
+    "failure": null,
+    "planner_median_latency_us_50_runs": 19.85
+  },
+  {
+    "case_id": "ipc2000_blocks_instance_3",
+    "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-3.pddl",
+    "result": "valid",
+    "step_count": 8,
+    "planned_order": [
+      "ipc2000_blocks_instance_3.unstack_c_b",
+      "ipc2000_blocks_instance_3.put_c_down",
+      "ipc2000_blocks_instance_3.pick_c",
+      "ipc2000_blocks_instance_3.stack_c_d",
+      "ipc2000_blocks_instance_3.pick_b",
+      "ipc2000_blocks_instance_3.stack_b_c",
+      "ipc2000_blocks_instance_3.pick_a",
+      "ipc2000_blocks_instance_3.stack_a_b"
+    ],
+    "actions_applied": 8,
+    "goal_reached": true,
+    "failure": null,
+    "planner_median_latency_us_50_runs": 25.8
+  },
+  {
+    "case_id": "ipc2000_blocks_instance_2",
+    "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-2.pddl",
+    "result": "valid",
+    "step_count": 12,
+    "planned_order": [
+      "ipc2000_blocks_instance_2.unstack_b_c",
+      "ipc2000_blocks_instance_2.put_b_down",
+      "ipc2000_blocks_instance_2.unstack_c_a",
+      "ipc2000_blocks_instance_2.put_c_down",
+      "ipc2000_blocks_instance_2.unstack_a_d",
+      "ipc2000_blocks_instance_2.put_a_down",
+      "ipc2000_blocks_instance_2.pick_a",
+      "ipc2000_blocks_instance_2.stack_a_b",
+      "ipc2000_blocks_instance_2.pick_c",
+      "ipc2000_blocks_instance_2.stack_c_a",
+      "ipc2000_blocks_instance_2.pick_d",
+      "ipc2000_blocks_instance_2.stack_d_c"
+    ],
+    "actions_applied": 12,
+    "goal_reached": true,
+    "failure": null,
+    "planner_median_latency_us_50_runs": 33.9
+  },
+  {
+    "case_id": "fault_injection_missing_dependency",
+    "initial_result": "invalid",
+    "invalid_order": [
+      "fault_case.a_stack_b_a",
+      "fault_case.z_pick_b"
+    ],
+    "invalid_reason": "stack precondition failed for B on A",
+    "rework": "Added pick-up prerequisite to stack task",
+    "reworked_order": [
+      "fault_case.z_pick_b",
+      "fault_case.a_stack_b_a"
+    ],
+    "reworked_goal_reached": true
+  }
+]
