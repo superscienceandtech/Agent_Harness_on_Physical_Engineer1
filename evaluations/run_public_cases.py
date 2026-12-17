@@ -182,6 +182,64 @@ CASES = (
             ("stack_d_c", "Stack D on C", ("stack", "D", "C")),
         ),
     ),
+    make_case(
+        case_id="ipc2000_blocks_instance_4",
+        source_problem=(
+            "https://github.com/potassco/pddl-instances/blob/master/"
+            "ipc-2000/domains/blocks-strips-typed/instances/instance-4.pddl"
+        ),
+        description="Rearrange a five-block tower into a different tower",
+        initial_state=BlocksState(
+            on={"C": "E", "E": "B", "B": "A"},
+            on_table={"A", "D"},
+            clear={"C", "D"},
+        ),
+        goal_on={"A": "E", "E": "B", "B": "D", "D": "C"},
+        actions=(
+            ("unstack_c_e", "Unstack C from E", ("unstack", "C", "E")),
+            ("put_c_down", "Put C on the table", ("put-down", "C")),
+            ("unstack_e_b", "Unstack E from B", ("unstack", "E", "B")),
+            ("put_e_down", "Put E on the table", ("put-down", "E")),
+            ("unstack_b_a", "Unstack B from A", ("unstack", "B", "A")),
+            ("put_b_down", "Put B on the table", ("put-down", "B")),
+            ("pick_d", "Pick up D", ("pick-up", "D")),
+            ("stack_d_c", "Stack D on C", ("stack", "D", "C")),
+            ("pick_b", "Pick up B", ("pick-up", "B")),
+            ("stack_b_d", "Stack B on D", ("stack", "B", "D")),
+            ("pick_e", "Pick up E", ("pick-up", "E")),
+            ("stack_e_b", "Stack E on B", ("stack", "E", "B")),
+            ("pick_a", "Pick up A", ("pick-up", "A")),
+            ("stack_a_e", "Stack A on E", ("stack", "A", "E")),
+        ),
+    ),
+    make_case(
+        case_id="ipc2000_blocks_instance_5",
+        source_problem=(
+            "https://github.com/potassco/pddl-instances/blob/master/"
+            "ipc-2000/domains/blocks-strips-typed/instances/instance-5.pddl"
+        ),
+        description="Rebuild five blocks as a tower in a new order",
+        initial_state=BlocksState(
+            on={"B": "A", "A": "D"},
+            on_table={"D", "E", "C"},
+            clear={"B", "E", "C"},
+        ),
+        goal_on={"D": "C", "C": "B", "B": "A", "A": "E"},
+        actions=(
+            ("unstack_b_a", "Unstack B from A", ("unstack", "B", "A")),
+            ("put_b_down", "Put B on the table", ("put-down", "B")),
+            ("unstack_a_d", "Unstack A from D", ("unstack", "A", "D")),
+            ("put_a_down", "Put A on the table", ("put-down", "A")),
+            ("pick_a", "Pick up A", ("pick-up", "A")),
+            ("stack_a_e", "Stack A on E", ("stack", "A", "E")),
+            ("pick_b", "Pick up B", ("pick-up", "B")),
+            ("stack_b_a", "Stack B on A", ("stack", "B", "A")),
+            ("pick_c", "Pick up C", ("pick-up", "C")),
+            ("stack_c_b", "Stack C on B", ("stack", "C", "B")),
+            ("pick_d", "Pick up D", ("pick-up", "D")),
+            ("stack_d_c", "Stack D on C", ("stack", "D", "C")),
+        ),
+    ),
 )
 
 
