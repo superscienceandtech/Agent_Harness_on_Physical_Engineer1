@@ -12,7 +12,8 @@
 - Add versioned JSON request/plan/verifier contracts, schemas, and an end-to-end
   service contract example.
 - Add regression cases, manually translated Blocks-world evaluation cases,
-  profiling output, and implementation documentation.
+  reproducible planner profiling across independent, chain, and layered DAGs,
+  and implementation documentation.
 - Add a double-click Windows launcher, one-command PowerShell runner, and Bangla
   setup guide for Rini.
 - Add a dated milestone status note with remaining integration dependencies.
@@ -46,6 +47,8 @@
   request.
 - Three manually translated IPC Blocks instances pass the included local
   simulator; evaluation details are in `docs/evaluation_report.md`.
+- The scaling benchmark compares three DAG shapes at three sizes, verifies equal
+  task order, and records warmed repeated measurements and spread.
 
 ## Limits and review points
 

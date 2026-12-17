@@ -22,7 +22,7 @@ remote or shared with the rest of the team.
   injected optimizer callback bridge and mixed action/decision/verification
   workflow example.
 - `evaluations/` and `reports/` — manually translated IPC Blocks cases and
-  local latency profiles.
+  local latency profiles with environment and repeat metadata.
 - `tests/` — 23 standard-library regression cases.
 - `schemas/` — JSON Schemas for goal requests, plans, verification results, and
   completion responses.

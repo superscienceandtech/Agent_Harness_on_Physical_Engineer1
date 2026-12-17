@@ -36,18 +36,28 @@ The machine-readable run is in `reports/public_task_evaluation.json`.
 
 The previous sorted-list ready queue (`pop(0)` plus a full re-sort after each
 step) was replaced with a min-heap keyed by task ID. A comparison harness runs
-both schedulers on the same independent-task graphs and confirms identical
-orders before timing. Across 11 runs, median planner time was:
+both schedulers on the same independent, chain, and three-layer DAGs. It
+confirms identical task orders, warms each scheduler three times, alternates
+measurement order, and records 15 measurements per scheduler and case. The
+table shows medians and the reference/heap ratio from the latest local run:
 
-| Independent tasks | Heap | Sorted-list reference | Reference / heap |
-| ---: | ---: | ---: | ---: |
-| 100 | 422.20 µs | 500.30 µs | 1.18× |
-| 500 | 1,599.30 µs | 3,502.80 µs | 2.19× |
-| 1,500 | 4,752.10 µs | 22,316.50 µs | 4.70× |
+| DAG shape | Tasks | Heap median | Heap p25–p75 | Reference median | Reference / heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Independent | 100 | 255.20 µs | 250.90–289.50 µs | 307.70 µs | 1.21× |
+| Independent | 500 | 1,283.70 µs | 1,272.90–1,296.60 µs | 2,922.80 µs | 2.28× |
+| Independent | 1,500 | 4,247.40 µs | 3,978.10–4,477.50 µs | 19,380.40 µs | 4.56× |
+| Chain | 100 | 258.90 µs | 258.10–259.20 µs | 259.50 µs | 1.00× |
+| Chain | 500 | 1,304.20 µs | 1,301.30–1,310.00 µs | 1,310.50 µs | 1.00× |
+| Chain | 1,500 | 4,026.80 µs | 3,995.00–4,037.30 µs | 4,317.80 µs | 1.07× |
+| Three-layer | 100 | 267.60 µs | 266.60–268.20 µs | 290.20 µs | 1.08× |
+| Three-layer | 500 | 1,378.60 µs | 1,366.30–1,394.90 µs | 2,214.00 µs | 1.61× |
+| Three-layer | 1,500 | 6,443.70 µs | 5,260.30–7,809.70 µs | 15,728.40 µs | 2.44× |
 
-These figures compare the current implementation with the immediately prior
-queue strategy on one local machine; they are not a comparison with another
-planner or a runtime-level latency result. The raw run is
+This run used CPython 3.15.3 on 64-bit Windows 11. The reference recreates
+the prior queue strategy; it is not a captured production binary or an
+independent planner. These are planner-only measurements on one machine, not
+end-to-end runtime latency. The raw report records environment, timestamp,
+graph shape, repeat counts, medians, and percentile ranges in
 `reports/scaling_profile.json`.
 
 ## Regression coverage
@@ -72,8 +82,10 @@ python evaluations/profile_scaling.py
   full PDDL benchmark run.
 - The local action simulator covers only the four Blocks-STRIPS operators used
   by these cases.
-- The latency values are single-machine microbenchmarks with no prior baseline;
-  they do not establish a performance improvement.
+- The sorted-list comparison is a local reference baseline, not a recorded
+  pre-change production measurement or an independent planner comparison.
+- Latency values are single-machine microbenchmarks and do not establish
+  end-to-end performance improvement.
 - No project runtime or verifier implementation was present for end-to-end
   integration or profiling.
 - The injected missing-edge case is one observed failure mode; more evaluation

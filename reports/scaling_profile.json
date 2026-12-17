@@ -1,30 +1,147 @@
 {
-  "scope": "planner-only; independent-task DAGs; one local machine",
-  "sizes": [
+  "schema_version": 2,
+  "generated_at_utc": "2026-12-17T14:46:08+00:00",
+  "environment": {
+    "python_version": "3.15.3",
+    "python_implementation": "cpython",
+    "platform": "Windows",
+    "platform_release": "11",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel"
+  },
+  "scope": "planner-only; local deterministic DAGs; no runtime or solver calls",
+  "method": "Compare the heap scheduler with a sorted-list reference on identical plans. Confirm identical task order, warm up each scheduler, alternate measurement order, and report medians plus p25/p75.",
+  "results": [
     {
+      "graph_shape": "independent",
       "task_count": 100,
-      "repeat_count": 11,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
       "orders_identical": true,
-      "heap_median_us": 422.2,
-      "sorted_list_reference_median_us": 500.3,
-      "reference_over_heap_speedup": 1.18
+      "heap_median_us": 255.2,
+      "heap_p25_us": 250.9,
+      "heap_p75_us": 289.5,
+      "sorted_list_reference_median_us": 307.7,
+      "reference_p25_us": 303.9,
+      "reference_p75_us": 335.0,
+      "reference_over_heap_speedup": 1.21
     },
     {
+      "graph_shape": "independent",
       "task_count": 500,
-      "repeat_count": 11,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
       "orders_identical": true,
-      "heap_median_us": 1599.3,
-      "sorted_list_reference_median_us": 3502.8,
-      "reference_over_heap_speedup": 2.19
+      "heap_median_us": 1283.7,
+      "heap_p25_us": 1272.9,
+      "heap_p75_us": 1296.6,
+      "sorted_list_reference_median_us": 2922.8,
+      "reference_p25_us": 2841.3,
+      "reference_p75_us": 3126.6,
+      "reference_over_heap_speedup": 2.28
     },
     {
+      "graph_shape": "independent",
       "task_count": 1500,
-      "repeat_count": 11,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
       "orders_identical": true,
-      "heap_median_us": 4752.1,
-      "sorted_list_reference_median_us": 22316.5,
-      "reference_over_heap_speedup": 4.7
+      "heap_median_us": 4247.4,
+      "heap_p25_us": 3978.1,
+      "heap_p75_us": 4477.5,
+      "sorted_list_reference_median_us": 19380.4,
+      "reference_p25_us": 19332.2,
+      "reference_p75_us": 20839.5,
+      "reference_over_heap_speedup": 4.56
+    },
+    {
+      "graph_shape": "chain",
+      "task_count": 100,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
+      "orders_identical": true,
+      "heap_median_us": 258.9,
+      "heap_p25_us": 258.1,
+      "heap_p75_us": 259.2,
+      "sorted_list_reference_median_us": 259.5,
+      "reference_p25_us": 258.9,
+      "reference_p75_us": 263.4,
+      "reference_over_heap_speedup": 1.0
+    },
+    {
+      "graph_shape": "chain",
+      "task_count": 500,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
+      "orders_identical": true,
+      "heap_median_us": 1304.2,
+      "heap_p25_us": 1301.3,
+      "heap_p75_us": 1310.0,
+      "sorted_list_reference_median_us": 1310.5,
+      "reference_p25_us": 1304.6,
+      "reference_p75_us": 1314.7,
+      "reference_over_heap_speedup": 1.0
+    },
+    {
+      "graph_shape": "chain",
+      "task_count": 1500,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
+      "orders_identical": true,
+      "heap_median_us": 4026.8,
+      "heap_p25_us": 3995.0,
+      "heap_p75_us": 4037.3,
+      "sorted_list_reference_median_us": 4317.8,
+      "reference_p25_us": 4040.7,
+      "reference_p75_us": 4957.3,
+      "reference_over_heap_speedup": 1.07
+    },
+    {
+      "graph_shape": "three_layer",
+      "task_count": 100,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
+      "orders_identical": true,
+      "heap_median_us": 267.6,
+      "heap_p25_us": 266.6,
+      "heap_p75_us": 268.2,
+      "sorted_list_reference_median_us": 290.2,
+      "reference_p25_us": 289.9,
+      "reference_p75_us": 290.8,
+      "reference_over_heap_speedup": 1.08
+    },
+    {
+      "graph_shape": "three_layer",
+      "task_count": 500,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
+      "orders_identical": true,
+      "heap_median_us": 1378.6,
+      "heap_p25_us": 1366.3,
+      "heap_p75_us": 1394.9,
+      "sorted_list_reference_median_us": 2214.0,
+      "reference_p25_us": 2203.9,
+      "reference_p75_us": 2260.7,
+      "reference_over_heap_speedup": 1.61
+    },
+    {
+      "graph_shape": "three_layer",
+      "task_count": 1500,
+      "warmup_count_per_scheduler": 3,
+      "measured_repeats_per_scheduler": 15,
+      "orders_identical": true,
+      "heap_median_us": 6443.7,
+      "heap_p25_us": 5260.3,
+      "heap_p75_us": 7809.7,
+      "sorted_list_reference_median_us": 15728.4,
+      "reference_p25_us": 13801.3,
+      "reference_p75_us": 18410.8,
+      "reference_over_heap_speedup": 2.44
     }
   ],
-  "note": "Microbenchmark only; timings are environment-dependent."
+  "limitations": [
+    "Single-machine microbenchmark; results vary with interpreter and system load.",
+    "The sorted-list implementation is a local reference for the prior queue strategy, not a captured production binary.",
+    "Synthetic DAGs measure planner ordering only, not end-to-end agent performance."
+  ]
 }
