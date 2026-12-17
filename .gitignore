@@ -7,3 +7,4 @@ dist/
 *.egg-info/
 docs/*.pdf
 rini_planner_handoff.zip
+*.bundle

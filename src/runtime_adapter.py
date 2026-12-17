@@ -180,7 +180,12 @@ def run_plan(
     guard = replanner or BoundedReplanner()
     active_tasks = tuple(tasks)
     completed: set[str] = set()
-    resume_values = tuple(resume_completed_task_ids)
+    if isinstance(resume_completed_task_ids, Iterable) and not isinstance(
+        resume_completed_task_ids, (str, bytes)
+    ):
+        resume_values = tuple(resume_completed_task_ids)
+    else:
+        resume_values = (resume_completed_task_ids,)
     invalid_resume_values = [
         value
         for value in resume_values

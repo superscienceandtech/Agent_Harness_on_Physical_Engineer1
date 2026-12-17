@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from copy import deepcopy
 from typing import Any
 
 from .planner import PlanStep, PlanningError, TaskType
@@ -28,6 +29,8 @@ class OptimizationHandoff:
     ) -> None:
         if not callable(solve):
             raise ValueError("solve must be callable")
+        if not isinstance(requests, Mapping):
+            raise ValueError("requests must be a mapping of task IDs to model requests")
         if not requests:
             raise ValueError("at least one optimization request is required")
         self._requests: dict[str, dict[str, Any]] = {}
@@ -36,7 +39,7 @@ class OptimizationHandoff:
                 raise ValueError("optimization request task IDs must be non-empty strings")
             if not isinstance(request, Mapping):
                 raise ValueError(f"optimization request for {task_id!r} must be an object")
-            self._requests[task_id] = dict(request)
+            self._requests[task_id] = deepcopy(dict(request))
         self._solve = solve
 
     def execute(self, step: PlanStep) -> dict[str, Any]:
@@ -52,7 +55,7 @@ class OptimizationHandoff:
             raise PlanningError(
                 f"no optimization request is mapped to {step.task_id!r}"
             ) from error
-        result = self._solve(dict(request))
+        result = self._solve(deepcopy(request))
         if not isinstance(result, Mapping):
             raise PlanningError("optimization solver must return an object")
         return dict(result)
@@ -60,20 +63,23 @@ class OptimizationHandoff:
     def replace_request(self, task_id: str, request: Mapping[str, Any]) -> None:
         """Replace a decision request after host-side rework or replanning."""
 
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ValueError("optimization request task ID must be a non-empty string")
         if task_id not in self._requests:
             raise PlanningError(f"no optimization request is mapped to {task_id!r}")
         if not isinstance(request, Mapping):
             raise ValueError("replacement optimization request must be an object")
-        self._requests[task_id] = dict(request)
+        self._requests[task_id] = deepcopy(dict(request))
 
     @staticmethod
     def verify(step: PlanStep, result: Any) -> dict[str, bool]:
         """Pass every criterion only for an accepted, independently validated result."""
 
         validation = result.get("independent_validation") if isinstance(result, Mapping) else None
+        status = result.get("status") if isinstance(result, Mapping) else None
         accepted = (
-            isinstance(result, Mapping)
-            and result.get("status") in {"OPTIMAL", "FEASIBLE"}
+            isinstance(status, str)
+            and status in {"OPTIMAL", "FEASIBLE"}
             and isinstance(validation, Mapping)
             and validation.get("valid") is True
         )

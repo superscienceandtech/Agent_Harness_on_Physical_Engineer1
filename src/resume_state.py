@@ -19,7 +19,9 @@ def resume_state_to_dict(
 
     if not isinstance(goal_id, str) or not goal_id.strip():
         raise PlanningError("resume state goal_id must be a non-empty string")
-    if isinstance(completed_task_ids, (str, bytes)):
+    if not isinstance(completed_task_ids, Iterable) or isinstance(
+        completed_task_ids, (str, bytes)
+    ):
         raise PlanningError("completed_task_ids must be an iterable of task IDs")
     task_ids = tuple(completed_task_ids)
     if any(not isinstance(task_id, str) or not task_id.strip() for task_id in task_ids):
