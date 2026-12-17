@@ -25,6 +25,7 @@
 - Resume a plan from host-persisted completed task IDs after interruption.
 - Reject malformed or dependency-inconsistent saved completion state.
 - Serialize host-managed resume progress with a versioned JSON contract.
+- Persist bounded attempt/replan guards across process restarts.
 - Export runtime execution reports as versioned JSON with a schema.
 - Record the live solver package requirements separately from the dependency-free
   planner and mock workflow.
@@ -41,7 +42,7 @@
 - The same example completed a mixed three-step action/decision/verification
   workflow through the dispatcher.
 - The resume example skipped its saved completed task and finished the remaining
-  dependency-ordered steps.
+  dependency-ordered steps while retaining the draft's prior attempt count.
 - All five local examples were run after the strict JSON field validation change.
 - The same demo covers one bounded recovery after the host revises an infeasible
   request.
@@ -56,7 +57,8 @@
   callbacks and is not end-to-end integration with the team application.
 - The existing regression suite has not been rerun after the optimizer bridge,
   callback error handling, strict verifier-key change, resume support, and
-  execution-report serialization; the updated demos have been run.
+  execution-report and persistent replanner-state serialization; the updated
+  demos have been run.
 - The IPC cases are manually translated and are not a full PDDL parser or full
   IPC benchmark run. Timing numbers are local microbenchmarks.
 - Please confirm the JSON contract and namespaced task IDs before wiring this

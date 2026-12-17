@@ -59,6 +59,10 @@ storage and should persist an ID only after its verifier confirms every
 completion criterion. `src/resume_state.py` provides a versioned JSON-compatible
 snapshot format; `schemas/resume-state-v1.schema.json` defines its wire shape.
 The host still owns writing and reading that snapshot from a file or database.
+Persist `BoundedReplanner.to_dict()` alongside it and restore with
+`BoundedReplanner.from_dict()` to preserve per-task attempt limits, replan
+counts, and seen fingerprints across process restarts. Its shape is defined by
+`schemas/replanner-state-v1.schema.json`.
 
 ## Deliberate boundaries
 

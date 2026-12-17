@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.planner import Goal, Subtask, decompose_goal
+from src.planner import BoundedReplanner, Goal, Subtask, decompose_goal
 from src.runtime_adapter import run_plan
 from src.resume_state import resume_state_from_dict, resume_state_to_dict
 
@@ -38,9 +38,17 @@ saved_goal_id, saved_task_ids = resume_state_from_dict(
 if saved_goal_id != "resume":
     raise RuntimeError("loaded resume state for an unexpected goal")
 
+# The draft task had one earlier failed attempt. Persist its guard state too so
+# restarting the host does not reset its configured attempt limit.
+prior_guard = BoundedReplanner(max_replans=2, max_attempts_per_task=2)
+prior_guard.record_attempt("resume.draft")
+persisted_guard = prior_guard.to_dict()
+restored_guard = BoundedReplanner.from_dict(persisted_guard)
+
 report = run_plan(
     tasks,
     resume_completed_task_ids=saved_task_ids,
+    replanner=restored_guard,
     execute=lambda step: executed.append(step.task_id) or True,
     verify=lambda step, result: {
         criterion: result is True for criterion in step.completion_criteria
@@ -49,5 +57,6 @@ report = run_plan(
 
 print(f"Status: {report.status}")
 print(f"Saved state version: {persisted['schema_version']}")
+print(f"Draft attempt count after resume: {report.attempt_counts['resume.draft']}")
 print(f"Resumed completed IDs: {', '.join(report.completed_task_ids)}")
 print(f"Executed after resume: {', '.join(executed)}")

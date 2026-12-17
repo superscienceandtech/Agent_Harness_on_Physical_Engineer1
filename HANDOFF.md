@@ -12,6 +12,7 @@ remote or shared with the rest of the team.
   serialization/validation.
 - `src/resume_state.py` and `schemas/resume-state-v1.schema.json` — versioned
   completed-task state snapshots for host-managed resume.
+- `schemas/replanner-state-v1.schema.json` — persistent bounded retry/replan state.
 - `src/runtime_adapter.py` — callback-based adapter that keeps execution and
   verification in host-provided callbacks.
 - `schemas/execution-report-v1.schema.json` — versioned runtime outcome format.

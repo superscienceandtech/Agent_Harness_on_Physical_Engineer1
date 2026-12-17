@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from heapq import heapify, heappop, heappush
@@ -347,6 +348,79 @@ class BoundedReplanner:
     @property
     def replan_count(self) -> int:
         return self._replans
+
+    def to_dict(self) -> dict[str, object]:
+        """Return a stable snapshot so attempt and loop guards survive restarts."""
+
+        return {
+            "schema_version": 1,
+            "max_replans": self.max_replans,
+            "max_attempts_per_task": self.max_attempts_per_task,
+            "replan_count": self._replans,
+            "attempt_counts": dict(sorted(self._attempts.items())),
+            "seen_state_fingerprints": sorted(self._seen_state_fingerprints),
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> BoundedReplanner:
+        """Validate and restore the bounded retry/replan state."""
+
+        if not isinstance(payload, Mapping):
+            raise PlanningError("replanner state must be a JSON object")
+        fields = {
+            "schema_version",
+            "max_replans",
+            "max_attempts_per_task",
+            "replan_count",
+            "attempt_counts",
+            "seen_state_fingerprints",
+        }
+        missing = fields - set(payload)
+        unexpected = set(payload) - fields
+        if missing or unexpected:
+            details = []
+            if missing:
+                details.append("missing: " + ", ".join(sorted(missing)))
+            if unexpected:
+                details.append("unexpected: " + ", ".join(sorted(unexpected)))
+            raise PlanningError("invalid replanner state fields (" + "; ".join(details) + ")")
+        if type(payload["schema_version"]) is not int or payload["schema_version"] != 1:
+            raise PlanningError("unsupported replanner state schema_version")
+
+        max_replans = payload["max_replans"]
+        max_attempts = payload["max_attempts_per_task"]
+        replan_count = payload["replan_count"]
+        if type(max_replans) is not int or max_replans < 0:
+            raise PlanningError("max_replans must be a non-negative integer")
+        if type(max_attempts) is not int or max_attempts < 1:
+            raise PlanningError("max_attempts_per_task must be a positive integer")
+        if type(replan_count) is not int or not 0 <= replan_count <= max_replans:
+            raise PlanningError("replan_count must be within the configured limit")
+
+        attempts = payload["attempt_counts"]
+        if not isinstance(attempts, Mapping) or any(
+            not isinstance(task_id, str)
+            or not task_id.strip()
+            or type(count) is not int
+            or not 1 <= count <= max_attempts
+            for task_id, count in attempts.items()
+        ):
+            raise PlanningError("attempt_counts must map task IDs to valid bounded counts")
+
+        fingerprints = payload["seen_state_fingerprints"]
+        if not isinstance(fingerprints, list) or any(
+            not isinstance(value, str) or not value.strip()
+            for value in fingerprints
+        ):
+            raise PlanningError("seen_state_fingerprints must be a list of non-empty strings")
+        if len(fingerprints) != len(set(fingerprints)) or len(fingerprints) != replan_count:
+            raise PlanningError("seen fingerprints must be unique and match replan_count")
+
+        restored = cls(max_replans=max_replans, max_attempts_per_task=max_attempts)
+        restored._replans = replan_count
+        restored._attempts = dict(attempts)
+        restored._seen_state_fingerprints = set(fingerprints)
+        return restored
 
     def record_attempt(self, task_id: str) -> int:
         """Record one execution attempt and fail when its limit is exceeded."""
