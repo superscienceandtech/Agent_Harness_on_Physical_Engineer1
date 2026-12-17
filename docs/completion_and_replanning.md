@@ -56,7 +56,9 @@ Saved IDs must belong to the current plan; unknown IDs produce an
 `invalid_plan` report. Saved IDs must be non-empty strings, and every completed
 task's prerequisites must also be present in saved state. The host owns durable
 storage and should persist an ID only after its verifier confirms every
-completion criterion.
+completion criterion. `src/resume_state.py` provides a versioned JSON-compatible
+snapshot format; `schemas/resume-state-v1.schema.json` defines its wire shape.
+The host still owns writing and reading that snapshot from a file or database.
 
 ## Deliberate boundaries
 

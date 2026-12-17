@@ -21,6 +21,7 @@ milestones are a basic task planner (Dec 18) and multi-step planning/execution
 - Configurable retry/replan bounds and repeated-state loop detection.
 - Callback-based runtime handoff adapter with a local mock demo.
 - Resume support for host-persisted completed task IDs after interruption.
+- Versioned resume-state serialization and a JSON Schema for persisted progress.
 - Host-supplied state fingerprints for loop detection across changing state.
 - Versioned JSON plan serialization and validation for runtime exchange.
 - JSON Schemas for goal requests, plans, verifier results, and completion

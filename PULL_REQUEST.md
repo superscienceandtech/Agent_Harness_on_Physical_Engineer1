@@ -22,6 +22,7 @@
 - Reject verifier criteria keys that are not declared for the planned step.
 - Resume a plan from host-persisted completed task IDs after interruption.
 - Reject malformed or dependency-inconsistent saved completion state.
+- Serialize host-managed resume progress with a versioned JSON contract.
 - Record the live solver package requirements separately from the dependency-free
   planner and mock workflow.
 

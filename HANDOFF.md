@@ -10,6 +10,8 @@ remote or shared with the rest of the team.
   completion checks, retry and replan guard.
 - `src/serialization.py` — versioned goal-request, plan, and verifier JSON
   serialization/validation.
+- `src/resume_state.py` and `schemas/resume-state-v1.schema.json` — versioned
+  completed-task state snapshots for host-managed resume.
 - `src/runtime_adapter.py` — callback-based adapter that keeps execution and
   verification in host-provided callbacks.
 - `examples/` — basic planning and mock runtime/recovery examples.
