@@ -44,7 +44,7 @@ tools. Completion and replan behavior is documented in
 `docs/completion_and_replanning.md`; integration with the team's actual runtime
 and broader benchmark coverage remain later milestones.
 
-Three manually translated IPC Blocks instances pass the local action simulator;
+Four manually translated IPC Blocks instances pass the local action simulator;
 results and limitations are in `docs/evaluation_report.md`. The mock runtime
 handoff contract is in `docs/runtime_integration.md`; the team's actual runtime
 is not present for end-to-end integration.

@@ -15,7 +15,7 @@
     "actions_applied": 6,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 19.85
+    "planner_median_latency_us_50_runs": 18.7
   },
   {
     "case_id": "ipc2000_blocks_instance_3",
@@ -35,7 +35,7 @@
     "actions_applied": 8,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 25.8
+    "planner_median_latency_us_50_runs": 23.55
   },
   {
     "case_id": "ipc2000_blocks_instance_2",
@@ -59,7 +59,33 @@
     "actions_applied": 12,
     "goal_reached": true,
     "failure": null,
-    "planner_median_latency_us_50_runs": 33.9
+    "planner_median_latency_us_50_runs": 33.5
+  },
+  {
+    "case_id": "ipc2000_blocks_instance_4",
+    "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-4.pddl",
+    "result": "valid",
+    "step_count": 14,
+    "planned_order": [
+      "ipc2000_blocks_instance_4.unstack_c_e",
+      "ipc2000_blocks_instance_4.put_c_down",
+      "ipc2000_blocks_instance_4.unstack_e_b",
+      "ipc2000_blocks_instance_4.put_e_down",
+      "ipc2000_blocks_instance_4.unstack_b_a",
+      "ipc2000_blocks_instance_4.put_b_down",
+      "ipc2000_blocks_instance_4.pick_d",
+      "ipc2000_blocks_instance_4.stack_d_c",
+      "ipc2000_blocks_instance_4.pick_b",
+      "ipc2000_blocks_instance_4.stack_b_d",
+      "ipc2000_blocks_instance_4.pick_e",
+      "ipc2000_blocks_instance_4.stack_e_b",
+      "ipc2000_blocks_instance_4.pick_a",
+      "ipc2000_blocks_instance_4.stack_a_e"
+    ],
+    "actions_applied": 14,
+    "goal_reached": true,
+    "failure": null,
+    "planner_median_latency_us_50_runs": 38.5
   },
   {
     "case_id": "fault_injection_missing_dependency",
