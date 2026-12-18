@@ -1,0 +1,20 @@
+# USD per 1 million tokens, used to turn token counts into cost_usd.
+# FILL THESE IN from the pinned Kaggle forum post "Model Pricing Clarification"
+# (Stage 2 ranks on cost, so use the organizers' definition, not a guess).
+# Leave a value as null if unknown: cost_usd stays empty and figures fall back
+# to tokens on the x-axis.
+#
+# cost = input * input + cache * cached_input + output * output   (per 1M tokens)
+# Check in the forum post whether "input" already includes cached tokens.
+models:
+  google-cloud/gemini-4-argon:          {input: null, cached_input: null, output: null}
+  google-cloud/gemini-4-carbon:         {input: null, cached_input: null, output: null}
+  google-cloud/gemini-4-neon:           {input: null, cached_input: null, output: null}
+  google-cloud/gemini-4-hydrogen:       {input: null, cached_input: null, output: null}
+  google-cloud/gemini-3.8-flash:        {input: null, cached_input: null, output: null}
+  google-cloud/gemini-3.1-pro-preview:  {input: null, cached_input: null, output: null}
+  google-cloud/claude-opus-5-5:         {input: null, cached_input: null, output: null}
+  google-cloud/gpt-oss-120b:            {input: null, cached_input: null, output: null}
+  google-cloud/glm-5.2:                 {input: null, cached_input: null, output: null}
+  google-cloud/gemma-4-26b:             {input: null, cached_input: null, output: null}
+  google-cloud/llama-4-maverick:        {input: null, cached_input: null, output: null}

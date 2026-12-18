@@ -1,0 +1,16 @@
+# Failure taxonomy used for Figure 3 (dev-set failure breakdown).
+# Label each failed task in data/failures.csv with ONE primary code.
+# Keep this list stable once labeling starts, or relabel old runs.
+codes:
+  F01: {name: "Missed input file",        example: "Required drawing, schedule or spec never opened"}
+  F02: {name: "Misread document",          example: "Drawing callout or table value read wrong"}
+  F03: {name: "Unit error",                example: "mm treated as m, kips vs kN, missing conversion"}
+  F04: {name: "Formula / arithmetic",      example: "Wrong equation or calculation mistake"}
+  F05: {name: "Wrong code clause",         example: "Wrong standard, clause, table or edition"}
+  F06: {name: "CAD / IFC geometry",        example: "Clash, wrong placement, invalid or missing element"}
+  F07: {name: "Missing deliverable",       example: "Required file or section not produced / wrong path"}
+  F08: {name: "Stopped early / skipped",   example: "Agent ended before finishing, skipped a step"}
+  F09: {name: "Tool / protocol error",     example: "Tool crash, malformed call, protocol violation"}
+  F10: {name: "Timeout / budget",          example: "Hit 6 h limit, context overflow, HTTP 400"}
+  F11: {name: "Weak reasoning / quality",  example: "Deliverable exists but judge found it shallow or wrong"}
+  OK:  {name: "No real failure",           example: "Partial score is grader noise or judge variance"}

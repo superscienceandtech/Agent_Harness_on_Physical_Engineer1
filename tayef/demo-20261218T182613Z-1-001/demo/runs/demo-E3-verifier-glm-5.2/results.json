@@ -1,0 +1,417 @@
+{
+  "submission": "demo",
+  "model": "google-cloud/glm-5.2",
+  "score": 0.30400000000000005,
+  "complete": true,
+  "unmeasured": [],
+  "judge_model": "claude-opus-5-5",
+  "date": "2026-12-16T00:00:00Z",
+  "tasks": [
+    {
+      "id": "data-hall-mep-routing",
+      "score": 0.2114,
+      "reward": 0.21139806524445626,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 1478.4151062741216,
+      "tokens": {
+        "input": 837786,
+        "cache": 418893,
+        "output": 33511
+      }
+    },
+    {
+      "id": "fire-test-validation-memo",
+      "score": 0.1549,
+      "reward": 0.15486354586242773,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 4286.2798268731685,
+      "tokens": {
+        "input": 3879404,
+        "cache": 1939702,
+        "output": 155176
+      }
+    },
+    {
+      "id": "data-hall-mep-routing-offset",
+      "score": 0.4697,
+      "reward": 0.46970032913942145,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 4733.094628956387,
+      "tokens": {
+        "input": 3092959,
+        "cache": 1546479,
+        "output": 123718
+      }
+    },
+    {
+      "id": "eor-review-corrections",
+      "score": 0.1005,
+      "reward": 0.10048708512724389,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 5864.803843667627,
+      "tokens": {
+        "input": 732528,
+        "cache": 366264,
+        "output": 29301
+      }
+    },
+    {
+      "id": "foundation-strategy",
+      "score": 0.3217,
+      "reward": 0.32167533762383443,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 3919.6089455921947,
+      "tokens": {
+        "input": 3548443,
+        "cache": 1774221,
+        "output": 141937
+      }
+    },
+    {
+      "id": "landscape-sheet-revision",
+      "score": 0.2052,
+      "reward": 0.2052246794382683,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 5462.802968378854,
+      "tokens": {
+        "input": 969670,
+        "cache": 484835,
+        "output": 38786
+      }
+    },
+    {
+      "id": "data-center-site-model",
+      "score": 0.1026,
+      "reward": 0.10258426873167097,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 1091.3699998295447,
+      "tokens": {
+        "input": 1673291,
+        "cache": 836645,
+        "output": 66931
+      }
+    },
+    {
+      "id": "engineers-estimate-check",
+      "score": 0.3596,
+      "reward": 0.3596222482994656,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 5482.8687033768965,
+      "tokens": {
+        "input": 1495722,
+        "cache": 747861,
+        "output": 59828
+      }
+    },
+    {
+      "id": "footing-settlement-verification",
+      "score": 0.2072,
+      "reward": 0.20716202185925228,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 3860.0619404055637,
+      "tokens": {
+        "input": 4408278,
+        "cache": 2204139,
+        "output": 176331
+      }
+    },
+    {
+      "id": "solar-supplemental-review",
+      "score": 0.2778,
+      "reward": 0.27781030958014336,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 5662.0026983956495,
+      "tokens": {
+        "input": 3304373,
+        "cache": 1652186,
+        "output": 132174
+      }
+    },
+    {
+      "id": "solar-witness-test-package",
+      "score": 0.1745,
+      "reward": 0.17451401569339103,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 4842.235637521109,
+      "tokens": {
+        "input": 3052161,
+        "cache": 1526080,
+        "output": 122086
+      }
+    },
+    {
+      "id": "frame-extension-method",
+      "score": 0.1698,
+      "reward": 0.16984351312259488,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 5505.233898558117,
+      "tokens": {
+        "input": 1679894,
+        "cache": 839947,
+        "output": 67195
+      }
+    },
+    {
+      "id": "fire-solve-convergence",
+      "score": 0.3393,
+      "reward": 0.3393371912211436,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 4347.227205937435,
+      "tokens": {
+        "input": 1870696,
+        "cache": 935348,
+        "output": 74827
+      }
+    },
+    {
+      "id": "les-mesh-resolution",
+      "score": 0.5659,
+      "reward": 0.5659301376462795,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 5035.210419124557,
+      "tokens": {
+        "input": 1735961,
+        "cache": 867980,
+        "output": 69438
+      }
+    },
+    {
+      "id": "mv-conveyance-study",
+      "score": 0.1598,
+      "reward": 0.1597524036352162,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 5059.670534964312,
+      "tokens": {
+        "input": 3336459,
+        "cache": 1668229,
+        "output": 133458
+      }
+    },
+    {
+      "id": "data-hall-device-takeoff",
+      "score": 0.1944,
+      "reward": 0.19441488880981878,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 3677.8384183594617,
+      "tokens": {
+        "input": 2476425,
+        "cache": 1238212,
+        "output": 99057
+      }
+    },
+    {
+      "id": "division-26-specifications",
+      "score": 0.5051,
+      "reward": 0.5050559094208804,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 6498.175312756784,
+      "tokens": {
+        "input": 1167940,
+        "cache": 583970,
+        "output": 46717
+      }
+    },
+    {
+      "id": "heat-rejection-life-cycle-cost",
+      "score": 0.6632,
+      "reward": 0.6632476155315894,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 715.5294083899746,
+      "tokens": {
+        "input": 4259041,
+        "cache": 2129520,
+        "output": 170361
+      }
+    },
+    {
+      "id": "cooling-water-flush-plan",
+      "score": 0.5649,
+      "reward": 0.5649401103473563,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 6011.324771819131,
+      "tokens": {
+        "input": 2454909,
+        "cache": 1227454,
+        "output": 98196
+      }
+    },
+    {
+      "id": "wind-diaphragm-shear",
+      "score": 0.3724,
+      "reward": 0.3724159392710247,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 1984.9256519173193,
+      "tokens": {
+        "input": 1735524,
+        "cache": 867762,
+        "output": 69420
+      }
+    },
+    {
+      "id": "seismic-diaphragm-shear",
+      "score": 0.6139,
+      "reward": 0.6138923402515016,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 1990.6780637237791,
+      "tokens": {
+        "input": 4294319,
+        "cache": 2147159,
+        "output": 171772
+      }
+    },
+    {
+      "id": "roof-deck-design",
+      "score": 0.0867,
+      "reward": 0.08669898844748546,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 6888.086221911412,
+      "tokens": {
+        "input": 2700968,
+        "cache": 1350484,
+        "output": 108038
+      }
+    },
+    {
+      "id": "fill-compaction-acceptance",
+      "score": 0.5459,
+      "reward": 0.5459077187820978,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 6013.432270057575,
+      "tokens": {
+        "input": 1221247,
+        "cache": 610623,
+        "output": 48849
+      }
+    },
+    {
+      "id": "shoring-design-verification",
+      "score": 0.1242,
+      "reward": 0.12421491330685772,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 2127.1317801331015,
+      "tokens": {
+        "input": 3378614,
+        "cache": 1689307,
+        "output": 135144
+      }
+    },
+    {
+      "id": "emergency-spillway-check",
+      "score": 0.1625,
+      "reward": 0.16246171714255175,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 3808.528332419183,
+      "tokens": {
+        "input": 4113327,
+        "cache": 2056663,
+        "output": 164533
+      }
+    },
+    {
+      "id": "pre-application-capacity-response",
+      "score": 0.1598,
+      "reward": 0.15981290209398488,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 3575.0179832858407,
+      "tokens": {
+        "input": 2578611,
+        "cache": 1289305,
+        "output": 103144
+      }
+    },
+    {
+      "id": "permission-to-operate-memo",
+      "score": 0.2605,
+      "reward": 0.2604558679612841,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 1528.6676537006786,
+      "tokens": {
+        "input": 1861374,
+        "cache": 930687,
+        "output": 74454
+      }
+    },
+    {
+      "id": "backfeed-energization-reply",
+      "score": 0.5098,
+      "reward": 0.509755395171605,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 611.4931206555217,
+      "tokens": {
+        "input": 3896073,
+        "cache": 1948036,
+        "output": 155842
+      }
+    },
+    {
+      "id": "lv-cable-sizing",
+      "score": 0.2328,
+      "reward": 0.23284754255697654,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 6138.131244693049,
+      "tokens": {
+        "input": 3557774,
+        "cache": 1778887,
+        "output": 142310
+      }
+    }
+  ]
+}
