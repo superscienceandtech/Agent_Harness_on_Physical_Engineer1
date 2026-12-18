@@ -1,0 +1,7 @@
+experiment,model,score,tasks,cost_per_task_usd,tokens_per_task_M
+E0-baseline,google-cloud/gemini-3.8-flash,0.24645862068965518,29,,2.2462055517241377
+E0-baseline,google-cloud/glm-5.2,0.2175862068965517,29,,2.6017469655172416
+E1-retrieval,google-cloud/gemini-3.8-flash,0.31410344827586206,29,,2.9658054827586207
+E3-verifier,google-cloud/gemini-3.8-flash,0.33817931034482757,29,,4.164354827586207
+E3-verifier,google-cloud/glm-5.2,0.30399999999999994,29,,3.999420103448276
+E4-repair,google-cloud/gemini-3.8-flash,0.3757172413793104,29,,4.9735176206896545
