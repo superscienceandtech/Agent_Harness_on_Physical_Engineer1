@@ -4,7 +4,7 @@
 
 ## Evidence status
 
-The audited `develop` base contains no evaluator or harness code. Tayef's separate branch provides a collector/reporting toolkit and clearly marked synthetic demo data. Rini's separate branch provides small planner-focused public-case and scaling reports, with stated limits; those are not end-to-end harness measurements. All values in synthetic demo files are fake and must remain excluded from competition claims.
+The audited `develop` base contains no evaluator or harness code. Tayef's separate branch provides a collector/reporting toolkit and synthetic demo generation. The demo script and README call the data synthetic, but generated task result objects set `measured: true` and have no machine-readable synthetic marker; therefore the raw records are not safely self-identifying and must not be treated as measured. Rini's separate branch provides small planner-focused public-case and scaling reports, with stated limits; those are not end-to-end harness measurements. All values in synthetic demo files are fake and must remain excluded from competition claims.
 
 Before using any official task or score, verify the organizer's current requirements, public development task set, scoring code, and restrictions. Record source locations, revision/date, and checksums where practical. The toolkit's references to an external `ple/eval` path and an organizer pricing post are leads, not independently verified requirements.
 
@@ -74,7 +74,7 @@ Preserve raw runs as append-only evidence. If a run is invalid or superseded, ad
 ## Synthetic versus measured data
 
 - Synthetic fixtures may validate collectors, schemas, plotting, and report generation.
-- Every synthetic record and output must be unmistakably labeled `SYNTHETIC` and isolated from measured data paths.
+- Every synthetic record and output must carry a machine-readable provenance label such as `data_kind: synthetic`, display `SYNTHETIC` in generated artifacts, and remain isolated from measured data paths. Tayef's current demo records do not yet satisfy the machine-readable-label requirement.
 - A synthetic run must never be used in score, cost, timing, failure-rate, or model-ranking claims.
 - Measured results require actual evaluator output with traceable run metadata. Missing metadata should be reported as a limitation, not filled by guesswork.
 
