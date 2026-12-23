@@ -1,0 +1,48 @@
+# Tayef's experiment matrix for the PLE dev set.
+# Every experiment = the harness in ../harness with these env switches.
+# Rule: an ablation changes ONE switch relative to its parent.
+#
+# Run one:   uv run experiments/run_experiment.py E0-baseline --model primary --tasks quick
+# Dry run:   add --dry-run to print the commands without running anything.
+
+models:
+  # Names you can pass to --model. Change these to models you can actually call.
+  # google-cloud/* needs MODEL_PROXY_URL/KEY (Vertex AI proxy, your GCP project pays).
+  # gemini/*, openai/*, anthropic/* need your own key: local runs only, never submitted.
+  primary: google-cloud/gemini-3.8-flash   # candidate submission model (cheap, fast)
+  second: google-cloud/glm-5.2              # second family (open-weight) for cross-model
+  strong: google-cloud/claude-opus-5-5      # optional upper reference, expensive
+  studio-flash: gemini/gemini-3.8-flash     # same model via a free AI Studio key (local only)
+
+task_sets:
+  # 2 tasks: does the pipeline work end to end? (checks-graded: no judge needed)
+  smoke: [roof-deck-design, heat-rejection-life-cycle-cost]
+  # 8 tasks, 2 per discipline, mixed grading: fast ablation screening.
+  # wind-diaphragm-shear is left out on purpose: its grader has a reported sign bug (GitHub issue #4).
+  quick: [roof-deck-design, seismic-diaphragm-shear,
+          data-center-site-model, footing-settlement-verification,
+          lv-cable-sizing, data-hall-device-takeoff,
+          heat-rejection-life-cycle-cost, fire-test-validation-memo]
+  # the 12 tasks graded only by deterministic checks: usable without any judge
+  checks: [data-hall-mep-routing, data-hall-mep-routing-offset, data-center-site-model,
+           frame-extension-method, mv-conveyance-study, data-hall-device-takeoff,
+           division-26-specifications, heat-rejection-life-cycle-cost, cooling-water-flush-plan,
+           wind-diaphragm-shear, seismic-diaphragm-shear, roof-deck-design]
+  full: all   # the 29 dev tasks (required for the Writeup numbers and artifacts/)
+
+experiments:
+  # id:           {parent, env switches, what it tests}
+  E0-baseline:    {parent: null,        env: {},                    why: "official minimal loop, unchanged"}
+  E1-inventory:   {parent: E0-baseline, env: {INVENTORY: "1"},      why: "file list in the first message (context)"}
+  E2-engprompt:   {parent: E0-baseline, env: {ENG_PROMPT: "1"},     why: "engineer's checklist in the system prompt"}
+  E3-mcp:         {parent: E0-baseline, env: {MCP: "1"},            why: "task MCP apps (docs, sheets, CAD) as tools"}
+  E4-verify:      {parent: E0-baseline, env: {VERIFY: "1"},         why: "deliverable check + one review round"}
+  E5-combined:    {parent: E0-baseline, env: {INVENTORY: "1", ENG_PROMPT: "1", MCP: "1", VERIFY: "1"},
+                   why: "all components that helped (edit after E1-E4)"}
+
+  # Budget sweep on the combined harness -> Figure 2 (score vs compute), plateau and headroom.
+  B-steps-15:     {parent: E5-combined, env: {INVENTORY: "1", ENG_PROMPT: "1", MCP: "1", VERIFY: "1", MAX_STEPS: "15"},  why: "tool-call budget 15"}
+  B-steps-40:     {parent: E5-combined, env: {INVENTORY: "1", ENG_PROMPT: "1", MCP: "1", VERIFY: "1", MAX_STEPS: "40"},  why: "tool-call budget 40"}
+  B-steps-100:    {parent: E5-combined, env: {INVENTORY: "1", ENG_PROMPT: "1", MCP: "1", VERIFY: "1", MAX_STEPS: "100"}, why: "tool-call budget 100"}
+  B-effort-low:   {parent: E5-combined, env: {INVENTORY: "1", ENG_PROMPT: "1", MCP: "1", VERIFY: "1", REASONING_EFFORT: "low"},    why: "reasoning effort low"}
+  B-effort-medium: {parent: E5-combined, env: {INVENTORY: "1", ENG_PROMPT: "1", MCP: "1", VERIFY: "1", REASONING_EFFORT: "medium"}, why: "reasoning effort medium"}

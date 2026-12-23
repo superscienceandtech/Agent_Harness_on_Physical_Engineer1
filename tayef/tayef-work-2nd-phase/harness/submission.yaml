@@ -1,0 +1,14 @@
+# Tayef's experiment harness for PLE. Switches under env: select the experiment
+# (see README.md); experiments/run_experiment.py rewrites this file per run.
+name: tayef-harness
+model_api: google-cloud/gemini-3.8-flash
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  INVENTORY: "0"
+  ENG_PROMPT: "0"
+  MCP: "0"
+  VERIFY: "0"
+  MAX_STEPS: "0"
