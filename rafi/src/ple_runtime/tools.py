@@ -153,7 +153,7 @@ class ToolRunner:
                     room = self.max_output_bytes - len(buf)
                     if len(chunk) > room:
                         truncated[index] = True
-                    buf.extend(chunk[:max(0, room)])
+                    buf.extend(chunk[: max(0, room)])
 
         threads = [
             threading.Thread(target=drain, args=(proc.stdout, out_buf, 0), daemon=True),

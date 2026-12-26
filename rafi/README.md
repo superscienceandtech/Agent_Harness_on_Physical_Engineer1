@@ -13,14 +13,18 @@ Owner: Rafi. Branch: `feature/rafi-runtime`.
 | Task lifecycle (states, deadline, cancellation) | done |
 | Retry helper (bounded backoff, transient only) | done |
 | Structured JSON logs with secret redaction | done |
-| Unit tests + CI | tests included; verify locally and in GitHub Actions |
-| **Official protocol audit** | **NOT DONE** |
-| **WebSocket server / `serve.py` + `harness.py` integration** | **NOT DONE** (needs protocol audit) |
+| Unit tests + CI | 46 tests pass; CI runs ruff and pytest on PRs (`.github/workflows/rafi-ci.yml`) |
+| Official protocol audit | done, read-only: see [docs/official-protocol-audit.md](docs/official-protocol-audit.md) |
+| **WebSocket server / `serve.py` + `submission.yaml` entry** | **NOT DONE** (next PR, built on the official `taskbridge.py`) |
+| Protocol-backed tool adapters (tools run in the task container) | not started |
+| Contract alignment with the lead's phase-4 documents (statuses, attempts, idempotency) | not started; waiting for owner approval |
 | Checkpoint / resume | not started |
-| Clean-install + official kit check + smoke test | not started |
+| Clean-install + official kit check + smoke test | not started (needs Docker and a model proxy) |
 
-The pieces above do not depend on the official wire format. Message formats, host/port
-and completion/error frames must be copied from the checked-out official docs, not guessed.
+The library pieces above do not depend on the official wire format. The current
+`ToolRunner` runs files and commands in the serve container, but the official harness runs
+tools in the task container through protocol requests, so the runner is a dev/test aid for now.
+See the gap table in the audit document.
 
 ## Setup (Mac/Linux)
 
@@ -44,7 +48,8 @@ src/ple_runtime/
   retry.py          bounded exponential backoff
   logging_utils.py  JSON logs + redaction
 tests/              unit + error-path tests
-docs/runtime-contract.md   integration contract for the team lead
+docs/runtime-contract.md          integration contract for the team lead
+docs/official-protocol-audit.md   what the official protocol requires and the gaps in this code
 ```
 
 ## Failure behaviour
@@ -60,5 +65,9 @@ caller. A task always ends in `done`, `failed`, `timed_out` or `cancelled`.
   paths. Real isolation (container or similar) is a decision for the team lead.
 - No secrets or external endpoints are used or required.
 - Wire protocol is not implemented yet (see Status).
+- Cancellation is cooperative: `execute_requests` stops only between tools, so a cancel can
+  wait for a running command (up to `default_timeout_s`, 30 s). The official evaluator closes
+  the socket 10 s after a cancel, so the final lifecycle must be asyncio-based.
+- A command that times out returns the timeout error without its partial output.
 
-Audit patch: deadline/cancellation edge cases, absolute path rejection, command opt-in and bounded output capture. Official integration remains pending.
+Hardening included: deadline/cancellation edge cases, absolute path rejection, command opt-in and bounded output capture.
