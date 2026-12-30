@@ -44,10 +44,13 @@ tools. Completion and replan behavior is documented in
 `docs/completion_and_replanning.md`; integration with the team's actual runtime
 and broader benchmark coverage remain later milestones.
 
-Five manually translated IPC Blocks instances pass the local action simulator;
-results and limitations are in `docs/evaluation_report.md`. The mock runtime
-handoff contract is in `docs/runtime_integration.md`; the team's actual runtime
-is not present for end-to-end integration.
+Five manually translated IPC Blocks instances and two IPC Logistics instances
+pass their local action simulators. Their task orders reproduce across 20 input
+rotations. Blocks plan lengths match a breadth-first shortest-plan baseline;
+the injected dependency fault also documents guarded recovery. Results and
+limits are in `docs/evaluation_report.md`. The mock runtime handoff contract is in
+`docs/runtime_integration.md`; the team's actual runtime is not present for
+end-to-end integration.
 
 ## Start on Windows
 
@@ -80,6 +83,7 @@ python .\examples\service_contract_demo.py
 python .\examples\optimization_handoff_demo.py
 python -m unittest discover -s tests -v
 python .\evaluations\run_public_cases.py
+python .\evaluations\run_logistics_case.py
 python .\evaluations\profile_scaling.py
 ```
 
@@ -98,6 +102,6 @@ are ordered by their task IDs, so the same input always yields the same plan.
 ## Next milestones
 
 1. Confirm this proposed runtime contract with Yousuf.
-2. Add broader public-task coverage and collect a real baseline for comparison.
+2. Add more public Logistics instances and a shortest-plan baseline.
 3. Integrate with the runtime/verifier when that code is available; profile
    end-to-end steps and latency.

@@ -13,26 +13,63 @@ For each case, the generated plan is applied to a local simulator of those four
 operators. A case passes only when all actions are applicable and the goal
 relations hold at the end. Planner latency is the median of 50 calls to
 `build_plan` on the same task graph, measured with `perf_counter_ns`; it
-excludes action simulation, verifier time, and runtime/tool overhead.
+excludes action simulation, verifier time, and runtime/tool overhead. The
+plan is also rebuilt for 20 rotations of its task input; reproducibility passes
+when every generated task order matches the initial plan.
+For an independent plan-quality baseline, a breadth-first search explores the
+same four action operators and returns a shortest plan for each small instance.
+The search records canonical `on`, `on-table`, `clear`, and `holding` state.
 
 ## Results
 
-| Case | Steps | Actions applicable | Goal reached | Median planner latency |
-| --- | ---: | --- | --- | ---: |
-| IPC 2000 Blocks instance 1 | 6 | Yes | Yes | 18.50 µs |
-| IPC 2000 Blocks instance 3 | 8 | Yes | Yes | 23.40 µs |
-| IPC 2000 Blocks instance 2 | 12 | Yes | Yes | 34.05 µs |
-| IPC 2000 Blocks instance 4 | 14 | Yes | Yes | 79.60 µs |
-| IPC 2000 Blocks instance 5 | 12 | Yes | Yes | 45.05 µs |
+| Case | Planner steps | BFS shortest steps | Extra steps | Actions applicable | Goal reached | Order reproducible (20 input rotations) | Median planner latency |
+| --- | ---: | ---: | --- | --- | --- | --- | ---: |
+| IPC 2000 Blocks instance 1 | 6 | 6 | 0 | Yes | Yes | Yes | 26.10 µs |
+| IPC 2000 Blocks instance 3 | 6 | 6 | 0 | Yes | Yes | Yes | 20.20 µs |
+| IPC 2000 Blocks instance 2 | 10 | 10 | 0 | Yes | Yes | Yes | 28.75 µs |
+| IPC 2000 Blocks instance 4 | 12 | 12 | 0 | Yes | Yes | Yes | 33.80 µs |
+| IPC 2000 Blocks instance 5 | 10 | 10 | 0 | Yes | Yes | Yes | 37.80 µs |
+
+The BFS comparison exposed two avoidable actions in each earlier hand-authored
+sequence for instances 2–5: a block was put down and later picked up before it
+could be stacked onto its target. Those steps were removed. The final task plans
+match the BFS shortest action count on all five cases; this result is limited to
+these small manually decomposed Blocks problems.
 
 An intentionally corrupted instance omitted the `pick-up B` prerequisite from
 `stack B on A`. The planner produced the graph-consistent but semantically
 invalid order, and the action simulator rejected it because the stack
-precondition was false. Adding the missing edge fixed the order and the goal was
-reached. This demonstrates that dependency-graph validation cannot infer
-domain-specific preconditions by itself; a domain verifier is needed.
+precondition was false. Adding the missing edge and replanning through
+`BoundedReplanner` fixed the order and reached the goal. The same state
+fingerprint was rejected on a second replan request, and a third attempt at the
+same task was rejected at the configured two-attempt limit. This demonstrates
+that dependency-graph validation cannot infer domain-specific preconditions by
+itself; a domain verifier is needed. These guard results cover this injected
+fault only and do not establish real-world fault frequency.
 
-The machine-readable run is in `reports/public_task_evaluation.json`.
+## Additional domain: IPC 1998 Logistics
+
+To check a second domain, two manually translated instances from the IPC 1998
+Logistics STRIPS collection were evaluated against the six public operators:
+load/unload truck, load/unload airplane, drive truck, and fly airplane. All 13
+and 25 planned actions passed the local precondition/effect simulator, and all
+three package goals in each instance were reached. Each task order stayed
+identical across 20 input rotations. No shortest-plan baseline was measured for
+Logistics, so these are valid plans, not claims of optimality.
+
+| Case | Steps | Actions applicable | Goal reached | Order reproducible (20 input rotations) | Median planner latency |
+| --- | ---: | --- | --- | --- | ---: |
+| IPC 1998 Logistics instance 1 | 13 | Yes | Yes | Yes | 39.60 µs |
+| IPC 1998 Logistics instance 2 | 25 | Yes | Yes | Yes | 66.50 µs |
+
+A fault-injection check attempted to drive `truck1` from `city1-1` to
+`city2-1` while declaring the drive to be within `city1`. The simulator rejected
+the action because the destination is in a different city; a valid drive from
+`city1-1` to `city1-2` was accepted. This checks one local operator guard and
+does not replace the project's missing runtime/verifier integration.
+
+Machine-readable outputs are in `reports/public_task_evaluation.json` and
+`reports/logistics_public_evaluation.json`.
 
 ## Scheduler scaling comparison
 
@@ -84,6 +121,8 @@ python evaluations/profile_scaling.py
   full PDDL benchmark run.
 - The local action simulator covers only the four Blocks-STRIPS operators used
   by these cases.
+- BFS independently searches the state space but uses the same local action
+  transition code; it is not a separate PDDL parser or implementation.
 - The sorted-list comparison is a local reference baseline, not a recorded
   pre-change production measurement or an independent planner comparison.
 - Latency values are single-machine microbenchmarks and do not establish
