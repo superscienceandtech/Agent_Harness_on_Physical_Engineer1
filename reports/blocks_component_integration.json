@@ -1,0 +1,61 @@
+{
+  "scope": "Local component run on manually translated public Blocks cases",
+  "timing": "Includes plan checking, execution, and state verification on this machine",
+  "cases": [
+    {
+      "case_id": "ipc2000_blocks_instance_1",
+      "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-1.pddl",
+      "runtime_state": "done",
+      "plan_check_status": "PASS",
+      "execution_status": "completed",
+      "executed_steps": 6,
+      "goal_reached": true,
+      "component_elapsed_us": 1270.7,
+      "passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_3",
+      "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-3.pddl",
+      "runtime_state": "done",
+      "plan_check_status": "PASS",
+      "execution_status": "completed",
+      "executed_steps": 6,
+      "goal_reached": true,
+      "component_elapsed_us": 1365.5,
+      "passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_2",
+      "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-2.pddl",
+      "runtime_state": "done",
+      "plan_check_status": "PASS",
+      "execution_status": "completed",
+      "executed_steps": 10,
+      "goal_reached": true,
+      "component_elapsed_us": 1656.2,
+      "passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_4",
+      "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-4.pddl",
+      "runtime_state": "done",
+      "plan_check_status": "PASS",
+      "execution_status": "completed",
+      "executed_steps": 12,
+      "goal_reached": true,
+      "component_elapsed_us": 2078.6,
+      "passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_5",
+      "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-2000/domains/blocks-strips-typed/instances/instance-5.pddl",
+      "runtime_state": "done",
+      "plan_check_status": "PASS",
+      "execution_status": "completed",
+      "executed_steps": 10,
+      "goal_reached": true,
+      "component_elapsed_us": 1339.3,
+      "passed": true
+    }
+  ]
+}
