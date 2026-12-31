@@ -1,6 +1,10 @@
 import pytest
+from types import SimpleNamespace
+
+from ortools.sat.python import cp_model
 
 from ple_optimization.cp_sat import (
+    _map_cp_status,
     solve_assignment,
     solve_resource_allocation,
     solve_single_machine_schedule,
@@ -45,7 +49,12 @@ def test_assignment_timeout_must_be_positive():
 
 def test_assignment_short_timeout_maps_without_solver_api_error():
     result = solve_assignment([[1.0, 2.0], [3.0, 4.0]], timeout_seconds=0.000001)
-    assert result.status in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE, SolverStatus.TIMEOUT)
+    assert result.status in (
+        SolverStatus.OPTIMAL,
+        SolverStatus.FEASIBLE,
+        SolverStatus.TIMEOUT,
+        SolverStatus.UNKNOWN,
+    )
 
 
 def test_assignment_rejects_rectangular_matrix():
@@ -186,3 +195,47 @@ def test_deadline_exceeds_cp_sat_integer_limit_is_rejected():
     )
     assert result.status == SolverStatus.INVALID_INPUT
     assert "deadline is too large" in result.error
+
+
+def test_cp_sat_direct_unknown_mapping():
+    solver = SimpleNamespace(wall_time=1.0)
+    assert _map_cp_status(
+        cp_model.UNKNOWN,
+        solver,
+        timeout_seconds=30.0,
+    ) == SolverStatus.UNKNOWN
+
+
+def test_cp_sat_unknown_is_not_timeout_at_95_percent_heuristic():
+    solver = SimpleNamespace(wall_time=9.5)
+    assert _map_cp_status(
+        cp_model.UNKNOWN,
+        solver,
+        timeout_seconds=10.0,
+    ) == SolverStatus.UNKNOWN
+
+
+def test_cp_sat_feasible_mapping_is_preserved():
+    solver = SimpleNamespace(wall_time=10.0)
+    assert _map_cp_status(
+        cp_model.FEASIBLE,
+        solver,
+        timeout_seconds=10.0,
+    ) == SolverStatus.FEASIBLE
+
+
+@pytest.mark.parametrize(
+    ("cp_status", "expected_status"),
+    [
+        (cp_model.OPTIMAL, SolverStatus.OPTIMAL),
+        (cp_model.INFEASIBLE, SolverStatus.INFEASIBLE),
+        (cp_model.MODEL_INVALID, SolverStatus.INVALID_INPUT),
+    ],
+)
+def test_cp_sat_primary_status_mappings(cp_status, expected_status):
+    solver = SimpleNamespace(wall_time=1.0)
+    assert _map_cp_status(
+        cp_status,
+        solver,
+        timeout_seconds=30.0,
+    ) == expected_status

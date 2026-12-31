@@ -56,6 +56,137 @@ class OptimizationEngine:
         self.solver_feasibility_tolerance = solver_feasibility_tolerance
         self.validator = IndependentValidator(tolerance)
 
+    def _validate_candidate(
+        self,
+        model: OptimizationModel,
+        names: list[str],
+        result: object,
+        *,
+        candidate_status: SolverStatus,
+        runtime_seconds: float,
+        solver_name: str,
+        base_parameters: dict[str, object],
+    ) -> SolverResult:
+        """Independently validate a complete solver candidate."""
+        candidate = getattr(result, "x", None)
+        if candidate is None:
+            return SolverResult(
+                status=SolverStatus.UNKNOWN,
+                runtime_seconds=runtime_seconds,
+                solver_name=solver_name,
+                solver_version=scipy_version,
+                parameters=base_parameters,
+                diagnostics={"solver_message": str(getattr(result, "message", ""))},
+                error="Solver returned no candidate",
+            )
+
+        try:
+            candidate_length = len(candidate)
+        except TypeError:
+            return SolverResult(
+                status=SolverStatus.UNKNOWN,
+                runtime_seconds=runtime_seconds,
+                solver_name=solver_name,
+                solver_version=scipy_version,
+                parameters=base_parameters,
+                diagnostics={"solver_message": str(getattr(result, "message", ""))},
+                error="Solver returned an invalid candidate",
+            )
+        if candidate_length != len(names):
+            return SolverResult(
+                status=SolverStatus.UNKNOWN,
+                runtime_seconds=runtime_seconds,
+                solver_name=solver_name,
+                solver_version=scipy_version,
+                parameters=base_parameters,
+                diagnostics={"solver_message": str(getattr(result, "message", ""))},
+                error=(
+                    f"Solver returned {candidate_length} candidate values; "
+                    f"expected {len(names)}"
+                ),
+            )
+
+        try:
+            solution = {
+                name: float(candidate[index])
+                for index, name in enumerate(names)
+            }
+        except (TypeError, IndexError, ValueError, OverflowError):
+            return SolverResult(
+                status=SolverStatus.UNKNOWN,
+                runtime_seconds=runtime_seconds,
+                solver_name=solver_name,
+                solver_version=scipy_version,
+                parameters=base_parameters,
+                diagnostics={"solver_message": str(getattr(result, "message", ""))},
+                error="Solver returned an invalid candidate",
+            )
+
+        validation = self.validator.validate(model, solution)
+        objective = float(model.objective.constant)
+        objective += sum(
+            float(coefficient) * solution[name]
+            for name, coefficient in model.objective.coefficients.items()
+        )
+
+        if not validation.valid:
+            return SolverResult(
+                status=SolverStatus.UNKNOWN,
+                variables=solution,
+                objective_value=objective,
+                runtime_seconds=runtime_seconds,
+                solver_name=solver_name,
+                solver_version=scipy_version,
+                parameters=base_parameters,
+                diagnostics={"solver_message": str(getattr(result, "message", ""))},
+                error="Independent validation failed",
+                independent_validation={
+                    "valid": False,
+                    "violations": validation.violations,
+                    "residuals": validation.residuals,
+                },
+            )
+        if (
+            validation.objective_value is not None
+            and abs(validation.objective_value - objective)
+            > scale_aware_tolerance(
+                self.tolerance,
+                validation.objective_value,
+                objective,
+            )
+        ):
+            return SolverResult(
+                status=SolverStatus.UNKNOWN,
+                variables=solution,
+                objective_value=objective,
+                runtime_seconds=runtime_seconds,
+                solver_name=solver_name,
+                solver_version=scipy_version,
+                parameters=base_parameters,
+                diagnostics={"solver_message": str(getattr(result, "message", ""))},
+                error="Objective value is inconsistent",
+            )
+
+        return SolverResult(
+            status=candidate_status,
+            variables=solution,
+            objective_value=objective,
+            runtime_seconds=runtime_seconds,
+            solver_name=solver_name,
+            solver_version=scipy_version,
+            parameters=base_parameters,
+            diagnostics={
+                "solver_message": str(getattr(result, "message", "")),
+                "independent_objective": validation.objective_value,
+            },
+            independent_validation={
+                "valid": True,
+                "violations": [],
+                "residuals": validation.residuals,
+                "objective_value": validation.objective_value,
+            },
+        )
+
     def solve(
         self,
         model: OptimizationModel,
@@ -248,15 +379,33 @@ class OptimizationEngine:
             status = SolverStatus.UNKNOWN
             if hasattr(result, "status"):
                 if result.status == 1:
-                    status = SolverStatus.TIMEOUT
+                    candidate = getattr(result, "x", None)
+                    if candidate is not None:
+                        return self._validate_candidate(
+                            model,
+                            names,
+                            result,
+                            candidate_status=SolverStatus.FEASIBLE,
+                            runtime_seconds=runtime,
+                            solver_name=solver_name,
+                            base_parameters=base_parameters,
+                        )
+                    message_lower = message.lower()
+                    if "time limit" in message_lower or "time-limit" in message_lower:
+                        status = SolverStatus.TIMEOUT
+                    elif (
+                        "iteration limit" in message_lower
+                        or "node limit" in message_lower
+                    ):
+                        status = SolverStatus.UNKNOWN
+                    else:
+                        status = SolverStatus.UNKNOWN
                 elif result.status == 2:
                     status = SolverStatus.INFEASIBLE
                 elif result.status == 3:
                     status = SolverStatus.UNBOUNDED
                 elif result.status == 4:
                     status = SolverStatus.UNKNOWN
-                elif "time" in message.lower() or "limit" in message.lower():
-                    status = SolverStatus.TIMEOUT
             return SolverResult(
                 status=status,
                 runtime_seconds=runtime,
@@ -267,75 +416,14 @@ class OptimizationEngine:
                 error=message,
             )
 
-        status = SolverStatus.OPTIMAL
-
-        solution = {
-            name: float(result.x[index])
-            for index, name in enumerate(names)
-        }
-        validation = self.validator.validate(model, solution)
-        objective = float(model.objective.constant)
-        objective += sum(
-            float(coefficient) * solution[name]
-            for name, coefficient in model.objective.coefficients.items()
-        )
-
-        if not validation.valid:
-            return SolverResult(
-                status=SolverStatus.UNKNOWN,
-                variables=solution,
-                objective_value=objective,
-                runtime_seconds=runtime,
-                solver_name=solver_name,
-                solver_version=scipy_version,
-                parameters=base_parameters,
-                diagnostics={"solver_message": str(result.message)},
-                error="Independent validation failed",
-                independent_validation={
-                    "valid": False,
-                    "violations": validation.violations,
-                    "residuals": validation.residuals,
-                },
-            )
-        if (
-            validation.objective_value is not None
-            and abs(validation.objective_value - objective)
-            > scale_aware_tolerance(
-                self.tolerance,
-                validation.objective_value,
-                objective,
-            )
-        ):
-            return SolverResult(
-                status=SolverStatus.UNKNOWN,
-                variables=solution,
-                objective_value=objective,
-                runtime_seconds=runtime,
-                solver_name=solver_name,
-                solver_version=scipy_version,
-                parameters=base_parameters,
-                diagnostics={"solver_message": str(result.message)},
-                error="Objective value is inconsistent",
-            )
-
-        return SolverResult(
-            status=status,
-            variables=solution,
-            objective_value=objective,
+        return self._validate_candidate(
+            model,
+            names,
+            result,
+            candidate_status=SolverStatus.OPTIMAL,
             runtime_seconds=runtime,
             solver_name=solver_name,
-            solver_version=scipy_version,
-            parameters=base_parameters,
-            diagnostics={
-                "solver_message": str(result.message),
-                "independent_objective": validation.objective_value,
-            },
-            independent_validation={
-                "valid": True,
-                "violations": [],
-                "residuals": validation.residuals,
-                "objective_value": validation.objective_value,
-            },
+            base_parameters=base_parameters,
         )
 
 

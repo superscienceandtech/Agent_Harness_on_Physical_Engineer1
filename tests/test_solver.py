@@ -119,7 +119,7 @@ def test_unknown_variable_is_invalid():
 @pytest.mark.parametrize(
     ("scipy_status", "expected_status"),
     [
-        (1, SolverStatus.TIMEOUT),
+        (1, SolverStatus.UNKNOWN),
         (2, SolverStatus.INFEASIBLE),
         (3, SolverStatus.UNBOUNDED),
         (4, SolverStatus.UNKNOWN),
@@ -142,6 +142,129 @@ def test_scipy_status_mapping(monkeypatch, scipy_status, expected_status):
 
     result = OptimizationEngine().solve(model)
     assert result.status == expected_status
+
+
+@pytest.mark.parametrize(
+    ("message", "expected_status"),
+    [
+        ("Time limit reached.", SolverStatus.TIMEOUT),
+        ("Iteration limit reached.", SolverStatus.UNKNOWN),
+        ("Node limit reached.", SolverStatus.UNKNOWN),
+        ("Solver reached a limit.", SolverStatus.UNKNOWN),
+    ],
+)
+def test_status_one_limit_messages_without_incumbent(
+    monkeypatch,
+    message,
+    expected_status,
+):
+    import ple_optimization.solver as solver_module
+
+    model = OptimizationModel(
+        name="limited",
+        variables={"x": Variable("x", lower_bound=0, upper_bound=10)},
+        objective=Objective({"x": 1.0}, "min"),
+    )
+    mock_result = SimpleNamespace(
+        success=False,
+        status=1,
+        message=message,
+        x=None,
+    )
+    monkeypatch.setattr(solver_module, "linprog", lambda **kwargs: mock_result)
+
+    result = OptimizationEngine().solve(model)
+    assert result.status == expected_status
+
+
+def test_valid_status_one_incumbent_is_feasible(monkeypatch):
+    import ple_optimization.solver as solver_module
+
+    model = OptimizationModel(
+        name="incumbent",
+        variables={"x": Variable("x", lower_bound=0, upper_bound=10)},
+        objective=Objective({"x": 3.0}, "min", 2.0),
+    )
+    mock_result = SimpleNamespace(
+        success=False,
+        status=1,
+        message="Time limit reached.",
+        x=[4.0],
+    )
+    monkeypatch.setattr(solver_module, "linprog", lambda **kwargs: mock_result)
+
+    result = OptimizationEngine().solve(model)
+    assert result.status == SolverStatus.FEASIBLE
+    assert result.objective_value == pytest.approx(14.0)
+    assert result.independent_validation["valid"] is True
+    assert result.independent_validation["objective_value"] == pytest.approx(14.0)
+
+
+def test_invalid_status_one_incumbent_is_rejected(monkeypatch):
+    import ple_optimization.solver as solver_module
+
+    model = OptimizationModel(
+        name="invalid-incumbent",
+        variables={"x": Variable("x", lower_bound=0, upper_bound=1)},
+        objective=Objective({"x": 1.0}, "min"),
+    )
+    mock_result = SimpleNamespace(
+        success=False,
+        status=1,
+        message="Node limit reached.",
+        x=[2.0],
+    )
+    monkeypatch.setattr(solver_module, "linprog", lambda **kwargs: mock_result)
+
+    result = OptimizationEngine().solve(model)
+    assert result.status == SolverStatus.UNKNOWN
+    assert result.independent_validation["valid"] is False
+    assert "Independent validation failed" in result.error
+
+
+@pytest.mark.parametrize("invalid_value", [float("nan"), float("inf")])
+def test_status_one_nonfinite_incumbent_is_rejected(monkeypatch, invalid_value):
+    import ple_optimization.solver as solver_module
+
+    model = OptimizationModel(
+        name="nonfinite-incumbent",
+        variables={"x": Variable("x", lower_bound=0, upper_bound=1)},
+        objective=Objective({"x": 1.0}, "min"),
+    )
+    mock_result = SimpleNamespace(
+        success=False,
+        status=1,
+        message="Time limit reached.",
+        x=[invalid_value],
+    )
+    monkeypatch.setattr(solver_module, "linprog", lambda **kwargs: mock_result)
+
+    result = OptimizationEngine().solve(model)
+    assert result.status == SolverStatus.UNKNOWN
+    assert result.status != SolverStatus.FEASIBLE
+    assert result.independent_validation["valid"] is False
+    assert "Independent validation failed" in result.error
+
+
+def test_status_one_incumbent_with_incorrect_value_count_is_rejected(monkeypatch):
+    import ple_optimization.solver as solver_module
+
+    model = OptimizationModel(
+        name="wrong-candidate-length",
+        variables={"x": Variable("x", lower_bound=0, upper_bound=1)},
+        objective=Objective({"x": 1.0}, "min"),
+    )
+    mock_result = SimpleNamespace(
+        success=False,
+        status=1,
+        message="Time limit reached.",
+        x=[0.5, 0.25],
+    )
+    monkeypatch.setattr(solver_module, "linprog", lambda **kwargs: mock_result)
+
+    result = OptimizationEngine().solve(model)
+    assert result.status == SolverStatus.UNKNOWN
+    assert "2 candidate values; expected 1" in result.error
 
 
 def test_solver_feasibility_tolerance_is_separate_from_validation():
