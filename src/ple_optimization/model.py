@@ -2,8 +2,9 @@
 
 from dataclasses import dataclass, field
 from enum import Enum
-import math
 from typing import Mapping
+
+from .numeric import finite_number
 
 
 class VariableDomain(str, Enum):
@@ -22,19 +23,20 @@ class Variable:
     def __post_init__(self) -> None:
         if not self.name or not isinstance(self.name, str):
             raise ValueError("Variable name must be a non-empty string")
-        if isinstance(self.lower_bound, bool) or not isinstance(self.lower_bound, (int, float)):
-            raise ValueError("Variable lower_bound must be numeric")
-        if not math.isfinite(float(self.lower_bound)):
-            raise ValueError("Variable lower_bound must be finite")
+        if isinstance(self.domain, str):
+            try:
+                object.__setattr__(self, "domain", VariableDomain(self.domain))
+            except ValueError as exc:
+                raise ValueError(
+                    "Variable domain must be continuous, integer, or binary"
+                ) from exc
+        elif not isinstance(self.domain, VariableDomain):
+            raise ValueError("Variable domain must be continuous, integer, or binary")
+        finite_number(self.lower_bound, "Variable lower_bound")
         if self.upper_bound is not None:
-            if isinstance(self.upper_bound, bool) or not isinstance(self.upper_bound, (int, float)):
-                raise ValueError("Variable upper_bound must be numeric")
-            if not math.isfinite(float(self.upper_bound)):
-                raise ValueError("Variable upper_bound must be finite")
+            finite_number(self.upper_bound, "Variable upper_bound")
             if self.upper_bound < self.lower_bound:
                 raise ValueError("Variable upper_bound cannot be below lower_bound")
-        if self.domain not in VariableDomain:
-            raise ValueError("Variable domain must be continuous, integer, or binary")
 
 
 @dataclass(frozen=True)
@@ -49,17 +51,13 @@ class Constraint:
             raise ValueError("Constraint name must be a non-empty string")
         if self.sense not in ("<=", "=", ">="):
             raise ValueError("Constraint sense must be <=, =, or >=")
-        if isinstance(self.rhs, bool) or not isinstance(self.rhs, (int, float)):
-            raise ValueError("Constraint rhs must be numeric")
-        if not math.isfinite(float(self.rhs)):
-            raise ValueError("Constraint rhs must be finite")
+        finite_number(self.rhs, "Constraint rhs")
+        if not isinstance(self.coefficients, Mapping):
+            raise ValueError("Constraint coefficients must be a mapping")
         for name, coefficient in self.coefficients.items():
             if not isinstance(name, str) or not name:
                 raise ValueError("Constraint coefficient names must be non-empty strings")
-            if isinstance(coefficient, bool) or not isinstance(coefficient, (int, float)):
-                raise ValueError("Constraint coefficients must be numeric")
-            if not math.isfinite(float(coefficient)):
-                raise ValueError("Constraint coefficients must be finite")
+            finite_number(coefficient, f"Constraint coefficient '{name}'")
 
 
 @dataclass(frozen=True)
@@ -71,17 +69,13 @@ class Objective:
     def __post_init__(self) -> None:
         if self.sense not in ("min", "max"):
             raise ValueError("Objective sense must be 'min' or 'max'")
-        if isinstance(self.constant, bool) or not isinstance(self.constant, (int, float)):
-            raise ValueError("Objective constant must be numeric")
-        if not math.isfinite(float(self.constant)):
-            raise ValueError("Objective constant must be finite")
+        finite_number(self.constant, "Objective constant")
+        if not isinstance(self.coefficients, Mapping):
+            raise ValueError("Objective coefficients must be a mapping")
         for name, coefficient in self.coefficients.items():
             if not isinstance(name, str) or not name:
                 raise ValueError("Objective coefficient names must be non-empty strings")
-            if isinstance(coefficient, bool) or not isinstance(coefficient, (int, float)):
-                raise ValueError("Objective coefficients must be numeric")
-            if not math.isfinite(float(coefficient)):
-                raise ValueError("Objective coefficients must be finite")
+            finite_number(coefficient, f"Objective coefficient '{name}'")
 
 
 @dataclass
@@ -93,14 +87,36 @@ class OptimizationModel:
 
     def validate_input(self) -> list[str]:
         errors: list[str] = []
-        if not self.name:
+        if not isinstance(self.name, str) or not self.name:
             errors.append("Model name is required")
-        if not self.variables:
+        if not isinstance(self.variables, dict):
+            errors.append("Variables must be an object")
+            self_variables: dict = {}
+        else:
+            self_variables = self.variables
+        if not isinstance(self.constraints, list):
+            errors.append("Constraints must be a list")
+            self_constraints: list = []
+        else:
+            self_constraints = self.constraints
+        if not isinstance(self.objective, Objective):
+            errors.append("Objective must be an Objective")
+        if not self_variables:
             errors.append("At least one decision variable is required")
 
-        for variable_name, variable in self.variables.items():
+        for variable_name, variable in self_variables.items():
             if not isinstance(variable_name, str) or not variable_name:
                 errors.append("Variable names must be non-empty strings")
+            if not isinstance(variable, Variable):
+                errors.append(
+                    f"Variable '{variable_name}' must be a Variable"
+                )
+                continue
+            if not isinstance(variable.domain, VariableDomain):
+                errors.append(
+                    f"Variable '{variable_name}' has invalid domain"
+                )
+                continue
             if variable.name != variable_name:
                 errors.append(
                     f"Variable key '{variable_name}' does not match variable name '{variable.name}'"
@@ -111,19 +127,35 @@ class OptimizationModel:
                     and (variable.upper_bound > 1 or variable.upper_bound < 0)
                 ):
                     errors.append(f"Binary variable '{variable_name}' has incompatible bounds")
-        for constraint in self.constraints:
+        for constraint in self_constraints:
+            if not isinstance(constraint, Constraint):
+                errors.append("Each constraint must be a Constraint")
+                continue
+            if not isinstance(constraint.coefficients, Mapping):
+                errors.append(
+                    f"Constraint '{constraint.name}' coefficients must be a mapping"
+                )
+                continue
             for name, coefficient in constraint.coefficients.items():
-                if name not in self.variables:
+                if name not in self_variables:
                     errors.append(
                         f"Constraint '{constraint.name}' references unknown variable '{name}'"
                     )
-                if not isinstance(coefficient, (int, float)):
+                try:
+                    finite_number(coefficient, f"Constraint coefficient '{name}'")
+                except ValueError:
                     errors.append(
                         f"Constraint '{constraint.name}' coefficient '{name}' is not numeric"
                     )
-        for name, coefficient in self.objective.coefficients.items():
-            if name not in self.variables:
-                errors.append(f"Objective references unknown variable '{name}'")
-            if not isinstance(coefficient, (int, float)):
-                errors.append(f"Objective coefficient '{name}' is not numeric")
+        if isinstance(self.objective, Objective):
+            if not isinstance(self.objective.coefficients, Mapping):
+                errors.append("Objective coefficients must be a mapping")
+            else:
+                for name, coefficient in self.objective.coefficients.items():
+                    if name not in self_variables:
+                        errors.append(f"Objective references unknown variable '{name}'")
+                    try:
+                        finite_number(coefficient, f"Objective coefficient '{name}'")
+                    except ValueError:
+                        errors.append(f"Objective coefficient '{name}' is not numeric")
         return errors

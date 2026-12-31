@@ -13,6 +13,14 @@ from scipy import __version__ as scipy_version
 from .model import OptimizationModel, VariableDomain
 from .result import SolverResult, SolverStatus
 from .validator import IndependentValidator
+from .numeric import (
+    HIGHS_MAX_FEASIBILITY_TOLERANCE,
+    HIGHS_MIN_FEASIBILITY_TOLERANCE,
+    finite_number,
+    positive_timeout,
+    scale_aware_tolerance,
+    validate_highs_feasibility_tolerance,
+)
 
 
 class OptimizationEngine:
@@ -22,13 +30,30 @@ class OptimizationEngine:
         self,
         tolerance: float = 1e-7,
         timeout_seconds: float = 30.0,
+        solver_feasibility_tolerance: float | None = None,
     ) -> None:
+        try:
+            tolerance = finite_number(tolerance, "Tolerance")
+        except ValueError as exc:
+            raise ValueError("Tolerance must be a finite, non-negative number") from exc
         if tolerance < 0:
             raise ValueError("Tolerance cannot be negative")
-        if timeout_seconds <= 0:
-            raise ValueError("Timeout must be positive")
+        timeout_seconds = positive_timeout(timeout_seconds)
+        if solver_feasibility_tolerance is None:
+            solver_feasibility_tolerance = min(
+                max(
+                    float(tolerance),
+                    HIGHS_MIN_FEASIBILITY_TOLERANCE,
+                ),
+                HIGHS_MAX_FEASIBILITY_TOLERANCE,
+            )
+        else:
+            solver_feasibility_tolerance = validate_highs_feasibility_tolerance(
+                solver_feasibility_tolerance
+            )
         self.tolerance = tolerance
         self.timeout_seconds = timeout_seconds
+        self.solver_feasibility_tolerance = solver_feasibility_tolerance
         self.validator = IndependentValidator(tolerance)
 
     def solve(
@@ -39,18 +64,23 @@ class OptimizationEngine:
         parameters: Mapping[str, object] | None = None,
     ) -> SolverResult:
         timeout = self.timeout_seconds if timeout_seconds is None else timeout_seconds
-        if (
-            isinstance(timeout, bool)
-            or not isinstance(timeout, (int, float))
-            or not np.isfinite(timeout)
-            or timeout <= 0
-        ):
+        try:
+            timeout = positive_timeout(timeout)
+        except ValueError as exc:
             return SolverResult(
                 status=SolverStatus.INVALID_INPUT,
-                error="Timeout must be positive",
+                error=str(exc),
                 parameters=dict(parameters or {}),
             )
 
+        if not isinstance(model, OptimizationModel):
+            return SolverResult(
+                status=SolverStatus.INVALID_INPUT,
+                error="Model must be an OptimizationModel",
+                solver_name="SciPy",
+                solver_version=scipy_version,
+                parameters=dict(parameters or {}),
+            )
         input_errors = model.validate_input()
         if input_errors:
             return SolverResult(
@@ -156,6 +186,11 @@ class OptimizationEngine:
                     options=options,
                 )
             else:
+                linprog_options = {
+                    **options,
+                    "primal_feasibility_tolerance": self.solver_feasibility_tolerance,
+                    "dual_feasibility_tolerance": self.solver_feasibility_tolerance,
+                }
                 if rows:
                     aub_rows: list[list[float]] = []
                     bub: list[float] = []
@@ -180,14 +215,14 @@ class OptimizationEngine:
                         b_eq=np.array(beq) if beq else None,
                         bounds=list(zip(lower, upper)),
                         method="highs",
-                        options=options,
+                        options=linprog_options,
                     )
                 else:
                     result = linprog(
                         c=c,
                         bounds=list(zip(lower, upper)),
                         method="highs",
-                        options=options,
+                        options=linprog_options,
                     )
         except Exception as exc:
             runtime = perf_counter() - started
@@ -205,6 +240,7 @@ class OptimizationEngine:
         base_parameters = {
             "timeout_seconds": timeout,
             "tolerance": self.tolerance,
+            "solver_feasibility_tolerance": self.solver_feasibility_tolerance,
             **dict(parameters or {}),
         }
         if not result.success:
@@ -263,7 +299,12 @@ class OptimizationEngine:
             )
         if (
             validation.objective_value is not None
-            and abs(validation.objective_value - objective) > self.tolerance
+            and abs(validation.objective_value - objective)
+            > scale_aware_tolerance(
+                self.tolerance,
+                validation.objective_value,
+                objective,
+            )
         ):
             return SolverResult(
                 status=SolverStatus.UNKNOWN,

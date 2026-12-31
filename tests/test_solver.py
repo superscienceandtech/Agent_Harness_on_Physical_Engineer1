@@ -142,3 +142,70 @@ def test_scipy_status_mapping(monkeypatch, scipy_status, expected_status):
 
     result = OptimizationEngine().solve(model)
     assert result.status == expected_status
+
+
+def test_solver_feasibility_tolerance_is_separate_from_validation():
+    engine = OptimizationEngine(
+        tolerance=1e-8,
+        solver_feasibility_tolerance=1e-6,
+    )
+    assert engine.tolerance == 1e-8
+    assert engine.solver_feasibility_tolerance == 1e-6
+
+
+@pytest.mark.parametrize("timeout", [True, "30", float("nan"), float("inf"), 0, -1])
+def test_malformed_direct_engine_timeout_is_invalid_input(timeout):
+    model = OptimizationModel(
+        name="timeout",
+        variables={"x": Variable("x", lower_bound=0.0)},
+        objective=Objective({"x": 1.0}, "min"),
+    )
+    result = OptimizationEngine().solve(model, timeout_seconds=timeout)
+    assert result.status == SolverStatus.INVALID_INPUT
+
+
+def test_direct_engine_rejects_non_model_input():
+    result = OptimizationEngine().solve({"not": "a model"})
+    assert result.status == SolverStatus.INVALID_INPUT
+
+
+@pytest.mark.parametrize("tolerance", [0, 1e-11, -1e-7])
+def test_solver_rejects_below_minimum_highs_feasibility_tolerance(tolerance):
+    with pytest.raises(ValueError, match="at least"):
+        OptimizationEngine(solver_feasibility_tolerance=tolerance)
+
+
+@pytest.mark.parametrize("tolerance", [1e-10, 1e-7, 1e-1])
+def test_solver_accepts_supported_highs_feasibility_tolerance(tolerance):
+    engine = OptimizationEngine(solver_feasibility_tolerance=tolerance)
+    assert engine.solver_feasibility_tolerance == tolerance
+
+
+def test_solver_rejects_above_maximum_highs_feasibility_tolerance():
+    with pytest.raises(ValueError, match="at most"):
+        OptimizationEngine(solver_feasibility_tolerance=1e-1 + 1e-4)
+
+
+def test_zero_independent_validation_tolerance_is_accepted():
+    engine = OptimizationEngine(tolerance=0)
+    assert engine.tolerance == 0
+
+
+@pytest.mark.parametrize("tolerance", [1e-11, 1e-12])
+def test_below_highs_range_independent_validation_tolerance_is_accepted(tolerance):
+    engine = OptimizationEngine(tolerance=tolerance)
+    assert engine.tolerance == tolerance
+    assert engine.solver_feasibility_tolerance == 1e-10
+
+
+@pytest.mark.parametrize(
+    ("tolerance", "expected"),
+    [
+        (0, 1e-10),
+        (1e-9, 1e-9),
+        (1.0, 1e-1),
+    ],
+)
+def test_derived_solver_tolerance_is_clamped_to_highs_range(tolerance, expected):
+    engine = OptimizationEngine(tolerance=tolerance)
+    assert engine.solver_feasibility_tolerance == expected

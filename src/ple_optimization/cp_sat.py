@@ -8,6 +8,38 @@ from ortools.sat.python import cp_model
 
 from .result import SolverResult, SolverStatus
 from .solver import ortools_version
+from .numeric import (
+    CP_SAT_INT_MAX,
+    decimal_places_and_scaled_ints,
+    finite_number,
+    positive_timeout,
+    scale_aware_tolerance,
+)
+
+
+def _invalid_result(error: str, timeout_seconds: float | None = None) -> SolverResult:
+    parameters = (
+        {"max_time_in_seconds": timeout_seconds}
+        if timeout_seconds is not None
+        else {}
+    )
+    return SolverResult(
+        status=SolverStatus.INVALID_INPUT,
+        solver_name="OR-Tools CP-SAT",
+        solver_version=ortools_version(),
+        parameters=parameters,
+        error=error,
+    )
+
+
+def _validated_timeout(timeout_seconds: object) -> float:
+    return positive_timeout(timeout_seconds)
+
+
+def _sum_fits(values: list[int], field_name: str) -> None:
+    total = sum(abs(value) for value in values)
+    if total > CP_SAT_INT_MAX:
+        raise ValueError(f"{field_name} sum is too large for CP-SAT integer domains")
 
 
 def _map_cp_status(
@@ -58,14 +90,18 @@ def solve_assignment(
     remains separate from engineering formulas and is suitable for synthetic
     assignment, machine, and worker allocation examples.
     """
-    if not costs or not costs[0]:
+    try:
+        timeout_seconds = _validated_timeout(timeout_seconds)
+    except ValueError as exc:
+        return _invalid_result(str(exc))
+    if not isinstance(costs, list) or not costs or not isinstance(costs[0], list) or not costs[0]:
         return SolverResult(
             status=SolverStatus.INVALID_INPUT,
             solver_name="OR-Tools CP-SAT",
             solver_version=ortools_version(),
             error="Cost matrix must be non-empty",
         )
-    if any(len(row) != len(costs[0]) for row in costs):
+    if any(not isinstance(row, list) or len(row) != len(costs[0]) for row in costs):
         return SolverResult(
             status=SolverStatus.INVALID_INPUT,
             solver_name="OR-Tools CP-SAT",
@@ -79,39 +115,35 @@ def solve_assignment(
             solver_version=ortools_version(),
             error="Assignment requires a square cost matrix",
         )
-    if timeout_seconds <= 0:
-        return SolverResult(
-            status=SolverStatus.INVALID_INPUT,
-            solver_name="OR-Tools CP-SAT",
-            solver_version=ortools_version(),
-            error="Timeout must be positive",
-        )
-
     for row in costs:
         for cost in row:
-            if (
-                isinstance(cost, bool)
-                or not isinstance(cost, (int, float))
-                or cost != cost
-                or cost == float("inf")
-                or cost == float("-inf")
-            ):
-                return SolverResult(
-                    status=SolverStatus.INVALID_INPUT,
-                    solver_name="OR-Tools CP-SAT",
-                    solver_version=ortools_version(),
-                    error="Every cost must be a finite number",
-                )
-            if cost < 0:
-                return SolverResult(
-                    status=SolverStatus.INVALID_INPUT,
-                    solver_name="OR-Tools CP-SAT",
-                    solver_version=ortools_version(),
-                    error="Costs must be non-negative",
-                )
+            try:
+                numeric_cost = finite_number(cost, "Assignment cost")
+            except ValueError as exc:
+                return _invalid_result(str(exc), timeout_seconds)
+            if numeric_cost < 0:
+                return _invalid_result("Costs must be non-negative", timeout_seconds)
 
-    scale = 1_000_000
-    integer_costs = [[round(float(cost) * scale) for cost in row] for row in costs]
+    try:
+        flat_costs = [cost for row in costs for cost in row]
+        integer_flat, scale = decimal_places_and_scaled_ints(
+            flat_costs,
+            "Assignment cost",
+        )
+        integer_costs = [
+            integer_flat[row * len(costs[0]): (row + 1) * len(costs[0])]
+            for row in range(len(costs))
+        ]
+        selected_bound = len(costs) * max(
+            (max(row) for row in integer_costs),
+            default=0,
+        )
+        if selected_bound > CP_SAT_INT_MAX:
+            raise ValueError(
+                "Assignment objective is too large for CP-SAT integer domains"
+            )
+    except ValueError as exc:
+        return _invalid_result(str(exc), timeout_seconds)
     model = cp_model.CpModel()
     assignments: dict[tuple[int, int], cp_model.IntVar] = {}
     for worker in range(len(costs)):
@@ -187,7 +219,12 @@ def solve_assignment(
     independently_recalculated = sum(
         float(costs[worker][job]) for worker, job in selected
     )
-    if abs(independently_recalculated - objective_scaled / scale) > 1e-6:
+    scaled_objective = objective_scaled / scale
+    if abs(independently_recalculated - scaled_objective) > scale_aware_tolerance(
+        1e-9,
+        independently_recalculated,
+        scaled_objective,
+    ):
         return SolverResult(
             status=SolverStatus.UNKNOWN,
             variables=variables,
@@ -223,40 +260,58 @@ def solve_resource_allocation(
     timeout_seconds: float = 30.0,
 ) -> SolverResult:
     """Solve a 0/1 knapsack-style resource allocation problem."""
-    if not values or len(values) != len(weights):
+    try:
+        timeout_seconds = _validated_timeout(timeout_seconds)
+    except ValueError as exc:
+        return _invalid_result(str(exc))
+    if (
+        not isinstance(values, list)
+        or not isinstance(weights, list)
+        or not values
+        or len(values) != len(weights)
+    ):
         return SolverResult(
             status=SolverStatus.INVALID_INPUT,
             solver_name="OR-Tools CP-SAT",
             solver_version=ortools_version(),
             error="Values and weights must be non-empty and have equal lengths",
         )
-    if capacity < 0 or timeout_seconds <= 0:
-        return SolverResult(
-            status=SolverStatus.INVALID_INPUT,
-            solver_name="OR-Tools CP-SAT",
-            solver_version=ortools_version(),
-            error="Capacity and timeout must be positive",
-        )
-    if any(
-        isinstance(number, bool)
-        or not isinstance(number, (int, float))
-        or number != number
-        or number == float("-inf")
-        or number == float("inf")
-        or number < 0
-        for number in values + weights + [capacity]
-    ):
-        return SolverResult(
-            status=SolverStatus.INVALID_INPUT,
-            solver_name="OR-Tools CP-SAT",
-            solver_version=ortools_version(),
-            error="Values, weights, and capacity must be finite and non-negative",
-        )
+    try:
+        numeric_capacity = finite_number(capacity, "Capacity")
+    except ValueError as exc:
+        return _invalid_result(str(exc), timeout_seconds)
+    if numeric_capacity < 0:
+        return _invalid_result("Capacity must be non-negative", timeout_seconds)
 
-    scale = 1_000_000
-    integer_values = [round(float(value) * scale) for value in values]
-    integer_weights = [round(float(weight) * scale) for weight in weights]
-    integer_capacity = round(float(capacity) * scale)
+    for number, field_name in (
+        *[(value, "Value") for value in values],
+        *[(weight, "Weight") for weight in weights],
+    ):
+        try:
+            numeric_number = finite_number(number, field_name)
+        except ValueError as exc:
+            return _invalid_result(str(exc), timeout_seconds)
+        if numeric_number < 0:
+            return _invalid_result(f"{field_name} must be non-negative", timeout_seconds)
+
+    try:
+        integer_values, _ = decimal_places_and_scaled_ints(
+            values,
+            "Resource value",
+        )
+        combined_weight_values = weights + [capacity]
+        integer_weights_and_capacity, _ = decimal_places_and_scaled_ints(
+            combined_weight_values,
+            "Resource weight or capacity",
+        )
+        integer_weights = integer_weights_and_capacity[:-1]
+        integer_capacity = integer_weights_and_capacity[-1]
+        _sum_fits(integer_values, "Resource objective")
+        _sum_fits(integer_weights, "Resource weight sum")
+        if integer_capacity < 0:
+            raise ValueError("Capacity must be non-negative")
+    except ValueError as exc:
+        return _invalid_result(str(exc), timeout_seconds)
 
     model = cp_model.CpModel()
     selected = [model.new_bool_var(f"item_{index}") for index in range(len(values))]
@@ -315,7 +370,11 @@ def solve_resource_allocation(
         float(values[index]) * variables[f"item_{index}"]
         for index in range(len(values))
     )
-    if used_weight > float(capacity) + 1e-6:
+    if used_weight > float(capacity) + scale_aware_tolerance(
+        1e-9,
+        used_weight,
+        capacity,
+    ):
         return SolverResult(
             status=SolverStatus.UNKNOWN,
             variables=variables,
@@ -350,7 +409,11 @@ def solve_single_machine_schedule(
     timeout_seconds: float = 30.0,
 ) -> SolverResult:
     """Schedule integer-length tasks on one machine, minimizing makespan."""
-    if not durations:
+    try:
+        timeout_seconds = _validated_timeout(timeout_seconds)
+    except ValueError as exc:
+        return _invalid_result(str(exc))
+    if not isinstance(durations, list) or not durations:
         return SolverResult(
             status=SolverStatus.INVALID_INPUT,
             solver_name="OR-Tools CP-SAT",
@@ -364,22 +427,30 @@ def solve_single_machine_schedule(
             solver_version=ortools_version(),
             error="Every duration must be a positive integer",
         )
-    if deadlines is not None and len(deadlines) != len(durations):
+    if any(value > CP_SAT_INT_MAX for value in durations):
+        return _invalid_result(
+            "Schedule duration is too large for CP-SAT integer domains",
+            timeout_seconds,
+        )
+    if (
+        deadlines is not None
+        and (
+            not isinstance(deadlines, list)
+            or len(deadlines) != len(durations)
+        )
+    ):
         return SolverResult(
             status=SolverStatus.INVALID_INPUT,
             solver_name="OR-Tools CP-SAT",
             solver_version=ortools_version(),
             error="Deadline list must match duration list",
         )
-    if timeout_seconds <= 0:
-        return SolverResult(
-            status=SolverStatus.INVALID_INPUT,
-            solver_name="OR-Tools CP-SAT",
-            solver_version=ortools_version(),
-            error="Timeout must be positive",
-        )
-
     horizon = sum(durations)
+    if horizon > CP_SAT_INT_MAX:
+        return _invalid_result(
+            "Schedule horizon is too large for CP-SAT integer domains",
+            timeout_seconds,
+        )
     model = cp_model.CpModel()
     starts = [model.new_int_var(0, horizon, f"start_{index}") for index in range(len(durations))]
     ends = [model.new_int_var(0, horizon, f"end_{index}") for index in range(len(durations))]
@@ -401,6 +472,11 @@ def solve_single_machine_schedule(
                     solver_name="OR-Tools CP-SAT",
                     solver_version=ortools_version(),
                     error="Every deadline must be a non-negative integer",
+                )
+            if deadline > CP_SAT_INT_MAX:
+                return _invalid_result(
+                    "Schedule deadline is too large for CP-SAT integer domains",
+                    timeout_seconds,
                 )
             model.add(ends[index] <= deadline)
 
