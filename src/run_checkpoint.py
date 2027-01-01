@@ -28,24 +28,31 @@ def _records(plan: Plan, records: Any) -> list[tuple[PlanStep, dict[str, str]]]:
     if not isinstance(records, list):
         raise PlanningError("completed records must be a list")
     steps = {step.task_id: step for step in plan.steps}
-    seen: set[str] = set()
-    parsed = []
+    evidence_by_task: dict[str, dict[str, str]] = {}
     for record in records:
         if not isinstance(record, Mapping) or set(record) != {"task_id", "criterion_evidence"}:
             raise PlanningError("invalid completed record fields")
         task_id = record["task_id"]
-        if not isinstance(task_id, str) or task_id not in steps or task_id in seen:
+        if not isinstance(task_id, str) or task_id not in steps or task_id in evidence_by_task:
             raise PlanningError("unknown or duplicate completed task")
         step = steps[task_id]
-        if not set(step.depends_on) <= seen:
-            raise PlanningError(f"incomplete prerequisites for {task_id!r}")
         refs = record["criterion_evidence"]
         if (not isinstance(refs, Mapping) or not step.completion_criteria
                 or set(refs) != set(step.completion_criteria)
                 or any(not isinstance(ref, str) or not ref.strip() for ref in refs.values())):
             raise PlanningError(f"evidence must cover each criterion for {task_id!r}")
-        seen.add(task_id)
-        parsed.append((step, dict(refs)))
+        evidence_by_task[task_id] = dict(refs)
+    # Execution reports may sort IDs alphabetically. Verify in plan order so
+    # the persisted list does not need to encode dependency order.
+    seen: set[str] = set()
+    parsed = []
+    for step in plan.steps:
+        if step.task_id not in evidence_by_task:
+            continue
+        if not set(step.depends_on) <= seen:
+            raise PlanningError(f"incomplete prerequisites for {step.task_id!r}")
+        seen.add(step.task_id)
+        parsed.append((step, evidence_by_task[step.task_id]))
     return parsed
 
 

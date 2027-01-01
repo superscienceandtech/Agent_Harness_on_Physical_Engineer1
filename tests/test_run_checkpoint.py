@@ -50,6 +50,17 @@ class RunCheckpointTests(unittest.TestCase):
             with self.subTest(records=records), self.assertRaises(PlanningError):
                 make_checkpoint(self.plan, "run-1", 1, records)
 
+    def test_records_are_restored_in_dependency_order(self):
+        tasks = decompose_goal(Goal("g", "Example"), (
+            Subtask("z", "First", completion_criteria=("z_done",)),
+            Subtask("a", "Second", depends_on=("z",), completion_criteria=("a_done",)),
+        ))
+        plan = build_plan(tasks)
+        records = [{"task_id": "g.a", "criterion_evidence": {"a_done": "evidence:1"}},
+                   {"task_id": "g.z", "criterion_evidence": {"z_done": "evidence:1"}}]
+        checkpoint = make_checkpoint(plan, "run-1", 1, records)
+        self.assertEqual(self.restore(checkpoint, plan=plan), ("g.z", "g.a"))
+
     def test_malformed_version_and_revision_are_rejected(self):
         for changes in ({"schema_version": True}, {"plan_revision": True}, {"extra": 1}):
             with self.subTest(changes=changes), self.assertRaises(PlanningError):
