@@ -13,8 +13,9 @@ Rini's assignments in date ranges. The dates below follow that timeline.
 | 23–26 Dec | Evaluate public tasks and record invalid plans and rework | `docs/evaluation_report.md` and public evaluation reports. Manually translated cases. |
 | 27–29 Dec | Improve planning failures and add regression cases | Guarded recovery, repeat-state and dependency checks. Frequency in production remains unmeasured. |
 | 30 Dec–1 Jan | Integrate runtime/verifier and profile steps and latency | Local candidate workflows and `reports/component_profile.json`. Approved host integration remains open. |
-| 2–4 Jan | Document algorithm, assumptions and measured improvements | This handover, `docs/evaluation_report.md`, and local scheduler comparison. |
-| 5 Jan | No untested planner changes | Run the validation command before accepting changes. Freeze sign-off remains an owner decision. |
+| 3 Jan | Algorithm documentation | This handover, `docs/evaluation_report.md`, and `reports/scaling_profile.json` document the algorithm, assumptions and local measurements. |
+| 4 Jan | Final planner integration handover | `integration/README.md`, `integration/CONTRACT_REVIEW.md`, `docs/planner_solver_candidate.md` and `docs/run_checkpoint_candidate.md` describe the candidate integration and open decisions. |
+| 5 Jan | Final integration support | Run the validation command and use the support steps in this handover. Host execution and freeze sign-off remain open. |
 
 ## Validation
 
@@ -56,5 +57,19 @@ Before accepting the release, obtain the contract decisions listed in
 `integration/CONTRACT_REVIEW.md`, run a representative workflow in the approved
 host, and record the approved revisions, outcome, latency and owner decision.
 After the freeze, rerun relevant checks for any proposed planner change.
+
+## Integration support
+
+1. Record the planner commit and the runtime, verifier and solver revisions used.
+2. Run `integration/validate_all.py` with the component paths above and retain
+   the generated report. If a check fails, use its `error_tail` to identify
+   the failing workflow and rerun that workflow after a correction.
+3. For the approved host run, record the run ID, plan revision, criterion
+   outcomes, failure handling and end-to-end latency in the handover.
+4. Record each owner decision and exact accepted version in
+   `integration/CONTRACT_REVIEW.md` when the owner provides it.
+
+Local validation can be completed independently. The host run and owner
+decisions require the approved host and the respective owners.
 
 The local planner–solver workflow and distinct criterion checks are described in [planner_solver_candidate.md](planner_solver_candidate.md).
