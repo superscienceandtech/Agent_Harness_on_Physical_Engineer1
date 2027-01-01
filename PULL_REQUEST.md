@@ -1,8 +1,8 @@
 # PR: Add Rini's planning engine baseline
 
 - **Target repository:** `superscienceandtech/Agent_Harness_on_Physical_Engineer1`
-- **Target branch:** `feature/planner`
-- **Prepared branch:** `codex/rini-planner`
+- **PR:** [#12](https://github.com/superscienceandtech/Agent_Harness_on_Physical_Engineer1/pull/12)
+- **Shared branch:** `codex/rini-component-integration`
 
 ## Summary
 
@@ -31,9 +31,10 @@
 
 ## Limits and review points
 
-- This branch has not been pushed: GitHub returned HTTP 403 for `Rini-123`.
-- The team's runtime and verifier source were not available. The adapter uses
-  callbacks and is not end-to-end integration with the team application.
+- The branch is pushed and shared through PR #12. The earlier HTTP 403 blocker
+  is resolved.
+- The local runtime, verifier and solver integration remains a candidate.
+  Contract acceptance and an approved host workflow are still pending.
 - The IPC cases are manually translated; they are not a full PDDL parser or full
   IPC benchmark run. Timing numbers are local microbenchmarks.
 - Please confirm the JSON contract and namespaced task IDs before wiring this
