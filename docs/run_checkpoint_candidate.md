@@ -19,4 +19,18 @@ implement durable storage or approve retries. The runtime and planner owners
 must agree on revision numbering, storage, evidence resolution and recovery
 before adopting the proposal.
 
+`run_integrated` accepts the checkpoint, plan revision, evidence verifier and
+restored `BoundedReplanner`. The host supplies a new `TaskRun` with the same
+run ID for the continuation. The local example checks a failed second step,
+restores the attempt counters, verifies the first step's evidence and runs
+only the remaining step.
+
+```powershell
+python integration/run_local.py --runtime-src ../runtime/rafi/src --verifier-root ../verifier/verification --resume-demo
+```
+
+The example keeps evidence and snapshots in memory. A deployed host must
+persist the checkpoint, guard state and evidence consistently, preserve the
+remaining overall budget, and resolve interrupted side effects before resume.
+
 Run the regression suite with `python -m unittest discover -s tests -v`.

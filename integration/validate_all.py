@@ -27,6 +27,7 @@ def main():
          "r=unittest.TextTestRunner().run(unittest.defaultTestLoader.discover('tests')); "
          "sys.exit(not r.wasSuccessful())"]),
         ("component_regressions", ["integration/run_local.py", *common, "--test"]),
+        ("resume_workflow", ["integration/run_local.py", *common, "--resume-demo"]),
         ("blocks_workflow", ["integration/run_blocks.py", *common]),
         ("logistics_workflow", ["integration/run_logistics.py", *common]),
         ("solver_workflow", ["integration/run_solver.py", *common, "--solver-src", str(solver)]),
