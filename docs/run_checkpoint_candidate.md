@@ -29,8 +29,15 @@ only the remaining step.
 python integration/run_local.py --runtime-src ../runtime/rafi/src --verifier-root ../verifier/verification --resume-demo
 ```
 
-The example keeps evidence and snapshots in memory. A deployed host must
-persist the checkpoint, guard state and evidence consistently, preserve the
-remaining overall budget, and resolve interrupted side effects before resume.
+The example writes a single local JSON snapshot containing the checkpoint,
+guard state, evidence and UTC deadline, then reads it back. The remaining
+budget is calculated from that deadline. Evidence is checked again on load.
+An in-flight task blocks restoration until the host reconciles its outcome.
+
+`src/local_run_store.py` uses a temporary file and replacement for a
+single-writer local snapshot. It does not coordinate concurrent writers,
+resolve external side effects or guarantee recovery from every filesystem
+failure. A deployed host must provide its own consistent evidence storage,
+clock policy and reconciliation process. Owner acceptance remains pending.
 
 Run the regression suite with `python -m unittest discover -s tests -v`.
