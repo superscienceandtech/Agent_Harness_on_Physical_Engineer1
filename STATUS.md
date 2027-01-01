@@ -4,6 +4,10 @@
 
 **Target repository:** `superscienceandtech/Agent_Harness_on_Physical_Engineer1`
 
+**Sharing status:** The branch is pushed and available for review in
+[PR #12](https://github.com/superscienceandtech/Agent_Harness_on_Physical_Engineer1/pull/12).
+The earlier HTTP 403 push blocker is resolved.
+
 See [final handover](docs/rini_final_handover.md) for the 31 Dec–5 Jan
 milestones, evidence, assumptions and freeze guidance.
 

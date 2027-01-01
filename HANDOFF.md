@@ -3,6 +3,11 @@
 The final handover and milestone evidence are in
 [docs/rini_final_handover.md](docs/rini_final_handover.md).
 
+The planner branch has been pushed and shared for review through
+[PR #12](https://github.com/superscienceandtech/Agent_Harness_on_Physical_Engineer1/pull/12).
+The runtime, verifier and solver contracts remain proposals pending owner
+acceptance.
+
 - Planner implementation and contracts live in `src/` and `schemas/`.
 - Local examples and regression checks live in `examples/` and `tests/`.
 - Runtime and candidate verifier integration instructions are in
