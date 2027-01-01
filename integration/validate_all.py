@@ -31,6 +31,7 @@ def main():
         ("blocks_workflow", ["integration/run_blocks.py", *common]),
         ("logistics_workflow", ["integration/run_logistics.py", *common]),
         ("solver_workflow", ["integration/run_solver.py", *common, "--solver-src", str(solver)]),
+        ("saved_report_consistency", ["integration/check_evidence.py"]),
     ]
     results = []
     for name, command in steps:

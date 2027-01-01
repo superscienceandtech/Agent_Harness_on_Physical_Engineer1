@@ -31,6 +31,12 @@ The component profile measures 20 runs per case after three warmups. It
 records executed step counts, median and p95 local wall time. It includes
 setup, checking, simulation and verification. It excludes network latency.
 
+The validation command also checks the saved reports against each other.
+To check them independently, run `python integration/check_evidence.py`.
+This checks case IDs, step counts, outcomes, fault-injection results and solver
+criterion decisions. It does not rerun the saved evaluations or establish
+host acceptance.
+
 ## Algorithm and limits
 
 The planner turns explicit subtasks into a dependency graph, validates missing
