@@ -1,0 +1,147 @@
+{
+  "scope": "Local candidate integration with synthetic allocation models",
+  "feasible_case": {
+    "elapsed_us": 7150.9,
+    "result": {
+      "run_id": "run-c9ea8434ee3c",
+      "task_id": "allocation",
+      "runtime_state": "done",
+      "error": null,
+      "plan_check": {
+        "status": "PASS",
+        "findings": [],
+        "checker_version": "0.2"
+      },
+      "execution": {
+        "schema_version": 1,
+        "status": "completed",
+        "completed_task_ids": [
+          "allocation.solve"
+        ],
+        "executed_task_ids": [
+          "allocation.solve"
+        ],
+        "failed_task_id": null,
+        "unmet_criteria": [],
+        "replan_count": 0,
+        "planned_step_count": 1,
+        "attempt_counts": {
+          "allocation.solve": 1
+        },
+        "planner_latency_us": 27.4,
+        "message": null
+      }
+    },
+    "solver_evidence": [
+      {
+        "task_id": "allocation.solve",
+        "request_digest": "eb14356b94c6cbf88b7c0237c404b0dfdc981718f895f244e9cf65135f75a1e9",
+        "solver_result": {
+          "status": "OPTIMAL",
+          "variables": {
+            "units": 3.0
+          },
+          "objective_value": 6.0,
+          "solver_name": "SciPy.linprog",
+          "solver_version": "1.16.1",
+          "runtime_seconds": 0.005345399957150221,
+          "parameters": {
+            "timeout_seconds": 30.0,
+            "tolerance": 1e-07,
+            "solver_feasibility_tolerance": 1e-07
+          },
+          "diagnostics": {
+            "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+            "independent_objective": 6.0
+          },
+          "error": null,
+          "independent_validation": {
+            "valid": true,
+            "violations": [],
+            "residuals": {
+              "minimum": 0.0
+            },
+            "objective_value": 6.0
+          }
+        }
+      }
+    ],
+    "criterion_decisions": [
+      {
+        "task_id": "allocation.solve",
+        "criteria": {
+          "model_feasible": true,
+          "cost_within_limit": true
+        }
+      }
+    ]
+  },
+  "infeasible_case": {
+    "elapsed_us": 4065.3,
+    "result": {
+      "run_id": "run-10a5699f309c",
+      "task_id": "allocation",
+      "runtime_state": "failed",
+      "error": "step did not meet every completion criterion",
+      "plan_check": {
+        "status": "PASS",
+        "findings": [],
+        "checker_version": "0.2"
+      },
+      "execution": {
+        "schema_version": 1,
+        "status": "needs_replan",
+        "completed_task_ids": [],
+        "executed_task_ids": [
+          "allocation.solve"
+        ],
+        "failed_task_id": "allocation.solve",
+        "unmet_criteria": [
+          "model_feasible",
+          "cost_within_limit"
+        ],
+        "replan_count": 0,
+        "planned_step_count": 1,
+        "attempt_counts": {
+          "allocation.solve": 1
+        },
+        "planner_latency_us": 27.8,
+        "message": "step did not meet every completion criterion"
+      }
+    },
+    "solver_evidence": [
+      {
+        "task_id": "allocation.solve",
+        "request_digest": "c675fcb5e54406f4feb969d73b7a49ebf5f71c54c088a746f5720d0a2aff5733",
+        "solver_result": {
+          "status": "INFEASIBLE",
+          "variables": {},
+          "objective_value": null,
+          "solver_name": "SciPy.linprog",
+          "solver_version": "1.16.1",
+          "runtime_seconds": 0.0030327001586556435,
+          "parameters": {
+            "timeout_seconds": 30.0,
+            "tolerance": 1e-07,
+            "solver_feasibility_tolerance": 1e-07
+          },
+          "diagnostics": {
+            "solver_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)"
+          },
+          "error": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "independent_validation": null
+        }
+      }
+    ],
+    "criterion_decisions": [
+      {
+        "task_id": "allocation.solve",
+        "criteria": {
+          "model_feasible": false,
+          "cost_within_limit": false
+        }
+      }
+    ]
+  },
+  "passed": true
+}

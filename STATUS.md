@@ -16,3 +16,7 @@ The integration remains a candidate. The component owners need to confirm
 contract versions and the host must run an approved workflow before acceptance.
 Decisions are tracked in [contract review](integration/CONTRACT_REVIEW.md).
 The separate 31 Dec and 2 Jan assignments were not identified on the board.
+
+## Planner–solver candidate
+
+The local solver workflow and per-criterion evidence checks are documented in [the candidate handover](docs/planner_solver_candidate.md). The solver and verifier contracts still require owner acceptance.

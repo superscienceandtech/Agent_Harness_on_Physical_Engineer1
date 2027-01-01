@@ -15,3 +15,7 @@ The final handover and milestone evidence are in
 Run `python -m unittest discover -s tests -v` for the standalone suite.
 The component suite also requires the runtime and verifier checkouts described
 in the integration README. Host acceptance and freeze sign-off remain open.
+
+## Planner–solver candidate
+
+The local solver workflow and per-criterion evidence checks are documented in [the candidate handover](docs/planner_solver_candidate.md). The solver and verifier contracts still require owner acceptance.

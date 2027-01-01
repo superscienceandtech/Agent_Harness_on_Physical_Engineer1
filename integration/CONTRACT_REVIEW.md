@@ -37,3 +37,7 @@ Record the owner, decision, exact version, and date for each contract. Run the
 approved host workflow with its actual execution and evidence interfaces.
 Record task and run IDs, per-criterion outcomes, failure handling, and measured
 end-to-end latency. Resolve any mismatches before final handover.
+
+## Planner–solver candidate
+
+The local solver workflow and per-criterion evidence checks are documented in [the candidate handover](../docs/planner_solver_candidate.md). The solver and verifier contracts still require owner acceptance.

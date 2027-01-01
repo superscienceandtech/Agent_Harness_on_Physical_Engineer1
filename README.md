@@ -104,3 +104,7 @@ are ordered by their task IDs, so the same input always yields the same plan.
 See [Rini's milestone evidence](docs/rini_final_handover.md) and
 [contract review](integration/CONTRACT_REVIEW.md) for the candidate integration,
 remaining owner decisions and freeze guidance.
+
+## Planner–solver candidate
+
+The local solver workflow and per-criterion evidence checks are documented in [the candidate handover](docs/planner_solver_candidate.md). The solver and verifier contracts still require owner acceptance.

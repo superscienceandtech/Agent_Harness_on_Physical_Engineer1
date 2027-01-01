@@ -40,3 +40,5 @@ Before accepting the release, obtain the contract decisions listed in
 `integration/CONTRACT_REVIEW.md`, run a representative workflow in the approved
 host, and record the approved revisions, outcome, latency and owner decision.
 After the freeze, rerun relevant checks for any proposed planner change.
+
+The local planner–solver workflow and distinct criterion checks are described in [planner_solver_candidate.md](planner_solver_candidate.md).
