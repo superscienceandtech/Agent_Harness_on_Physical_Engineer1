@@ -108,3 +108,5 @@ remaining owner decisions and freeze guidance.
 ## Planner–solver candidate
 
 The local solver workflow and per-criterion evidence checks are documented in [the candidate handover](docs/planner_solver_candidate.md). The solver and verifier contracts still require owner acceptance.
+
+The proposed run and plan revision checkpoint is described in [the checkpoint handover](docs/run_checkpoint_candidate.md).

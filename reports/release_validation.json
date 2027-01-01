@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2027-01-01T16:18:25+00:00",
+  "generated_at_utc": "2027-01-01T16:37:25+00:00",
   "python": "3.12.10",
   "checks": [
     {
       "check": "planner_regressions",
       "exit_code": 0,
-      "elapsed_seconds": 0.327
+      "elapsed_seconds": 0.359
     },
     {
       "check": "component_regressions",
       "exit_code": 0,
-      "elapsed_seconds": 2.967
+      "elapsed_seconds": 2.951
     },
     {
       "check": "blocks_workflow",
       "exit_code": 0,
-      "elapsed_seconds": 2.944
+      "elapsed_seconds": 2.626
     },
     {
       "check": "logistics_workflow",
       "exit_code": 0,
-      "elapsed_seconds": 3.116
+      "elapsed_seconds": 2.616
     },
     {
       "check": "solver_workflow",
       "exit_code": 0,
-      "elapsed_seconds": 4.368
+      "elapsed_seconds": 3.721
     }
   ],
   "passed": true
