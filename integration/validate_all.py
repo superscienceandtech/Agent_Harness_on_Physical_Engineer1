@@ -1,0 +1,56 @@
+"""Run planner and candidate component checks without editing source files."""
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import subprocess
+import sys
+from time import perf_counter
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for name in ("runtime-src", "verifier-root", "solver-src"):
+        parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    runtime, verifier, solver = (p.resolve() for p in
+                                 (args.runtime_src, args.verifier_root, args.solver_src))
+    for path in (runtime, verifier, solver):
+        if not path.is_dir():
+            parser.error(f"directory not found: {path}")
+    common = ["--runtime-src", str(runtime), "--verifier-root", str(verifier)]
+    steps = [
+        ("planner_regressions", ["-c", "import os,sys,unittest; sys.path.insert(0,os.getcwd()); "
+         "r=unittest.TextTestRunner().run(unittest.defaultTestLoader.discover('tests')); "
+         "sys.exit(not r.wasSuccessful())"]),
+        ("component_regressions", ["integration/run_local.py", *common, "--test"]),
+        ("blocks_workflow", ["integration/run_blocks.py", *common]),
+        ("logistics_workflow", ["integration/run_logistics.py", *common]),
+        ("solver_workflow", ["integration/run_solver.py", *common, "--solver-src", str(solver)]),
+    ]
+    results = []
+    for name, command in steps:
+        start = perf_counter()
+        process = subprocess.run([sys.executable, *command], cwd=root, capture_output=True,
+                                 text=True, encoding="utf-8", errors="replace")
+        item = {"check": name, "exit_code": process.returncode,
+                "elapsed_seconds": round(perf_counter() - start, 3)}
+        if process.returncode:
+            item["error_tail"] = (process.stdout + process.stderr)[-4000:]
+        results.append(item)
+    report = {"schema_version": 1,
+              "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+              "python": sys.version.split()[0], "checks": results,
+              "passed": all(item["exit_code"] == 0 for item in results)}
+    output = json.dumps(report, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(output, encoding="utf-8")
+    print(output, end="")
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

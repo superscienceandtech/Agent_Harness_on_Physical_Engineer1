@@ -2,17 +2,33 @@
 
 ## Milestone evidence
 
-| Date | Work and evidence | Status |
-| --- | --- | --- |
-| 31 Dec | Exercise the planner through the runtime lifecycle and candidate verifier on Blocks and Logistics. See `integration/` and the component reports in `reports/`. | Local candidate complete. The board does not identify a separate 31 Dec assignment. |
-| 1 Jan | Final planning engine with deterministic ordering, dependency validation, bounded replanning and resume support. See `src/planner.py`, `src/resume_state.py`, and the regression suite. | Implemented and locally checked. |
-| 2 Jan | Review algorithm assumptions and measured behavior against the public cases and scaling profile. See `docs/evaluation_report.md` and `evaluations/`. | Documentation and local measurements available. The board does not identify a separate 2 Jan assignment. |
-| 3 Jan | Algorithm documentation and evaluation report, including public-case scope, failure handling and limitations. See `docs/evaluation_report.md` and the JSON reports. | Prepared for review. |
-| 4 Jan | Planner integration handover with source versions, invocation commands and contract decisions. See `integration/README.md` and `integration/CONTRACT_REVIEW.md`. | Candidate handover prepared. Owner acceptance remains open. |
-| 5 Jan | Integration support and freeze guidance. Re-run the regression and component suites before accepting a change. Record owner decisions and run the approved host workflow. | Local checks available. Host acceptance and freeze sign-off remain open. |
+The linked *PLE Vanguard 10-Member Timeline & Study Plan*, page 4, lists
+Rini's assignments in date ranges. The dates below follow that timeline.
 
-The 31 Dec and 2 Jan entries organize supporting work around the nearby board
-milestones. Confirm any separate assignments with the project owner.
+| Dates | Assigned work | Evidence and state |
+| --- | --- | --- |
+| 12–14 Dec | Task types and plan/step structures | Typed models in `src/planner.py` and versioned schemas. Local design ready; shared contract approval remains open. |
+| 15–18 Dec | Decomposition, dependency graph and deterministic baseline | Planner implementation and regression suite. Locally checked. |
+| 19–22 Dec | Completion criteria, bounded replanning and loop detection | Planner and runtime adapter with regression coverage. Locally checked. |
+| 23–26 Dec | Evaluate public tasks and record invalid plans and rework | `docs/evaluation_report.md` and public evaluation reports. Manually translated cases. |
+| 27–29 Dec | Improve planning failures and add regression cases | Guarded recovery, repeat-state and dependency checks. Frequency in production remains unmeasured. |
+| 30 Dec–1 Jan | Integrate runtime/verifier and profile steps and latency | Local candidate workflows and `reports/component_profile.json`. Approved host integration remains open. |
+| 2–4 Jan | Document algorithm, assumptions and measured improvements | This handover, `docs/evaluation_report.md`, and local scheduler comparison. |
+| 5 Jan | No untested planner changes | Run the validation command before accepting changes. Freeze sign-off remains an owner decision. |
+
+## Validation
+
+From the planner root, with the component checkouts and dependencies described
+in `integration/README.md` and `docs/planner_solver_candidate.md`:
+
+```powershell
+python integration/validate_all.py --runtime-src ../runtime/rafi/src --verifier-root ../verifier/verification --solver-src ../optimization/src --output reports/release_validation.json
+python integration/profile_components.py --runtime-src ../runtime/rafi/src --verifier-root ../verifier/verification --output reports/component_profile.json
+```
+
+The component profile measures 20 runs per case after three warmups. It
+records executed step counts, median and p95 local wall time. It includes
+setup, checking, simulation and verification. It excludes network latency.
 
 ## Algorithm and limits
 

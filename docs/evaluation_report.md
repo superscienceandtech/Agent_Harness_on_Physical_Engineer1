@@ -131,3 +131,12 @@ python evaluations/profile_scaling.py
   integration or profiling.
 - The injected missing-edge case is one observed failure mode; more evaluation
   is needed before calling it a high-frequency failure.
+
+## Subsequent local component evidence
+
+The earlier planner-only measurements above remain historical. A separate
+local runtime/candidate-verifier workflow now covers the five Blocks and two
+Logistics cases. `reports/component_profile.json` records step counts and
+median/p95 wall time over 20 runs per case after three warmups. These timings
+include local setup, checking, simulation and verification. They do not measure
+a deployed host. See `docs/rini_final_handover.md` for reproduction commands.

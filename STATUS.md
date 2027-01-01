@@ -15,7 +15,7 @@ cancellation, deadlines and rejected plan structure.
 The integration remains a candidate. The component owners need to confirm
 contract versions and the host must run an approved workflow before acceptance.
 Decisions are tracked in [contract review](integration/CONTRACT_REVIEW.md).
-The separate 31 Dec and 2 Jan assignments were not identified on the board.
+The linked timeline groups assignments into date ranges. See the final handover for the verified schedule.
 
 ## Planner–solver candidate
 
