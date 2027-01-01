@@ -37,6 +37,12 @@ This checks case IDs, step counts, outcomes, fault-injection results and solver
 criterion decisions. It does not rerun the saved evaluations or establish
 host acceptance.
 
+The validation report records each component's Git commit and worktree state
+when available, together with a SHA-256 fingerprint of Python files under the
+provided component directory. The planner fingerprint covers `src/`.
+An unavailable Git revision is recorded as null. The fingerprint excludes
+non-Python files and does not capture installed dependencies or host settings.
+
 ## Algorithm and limits
 
 The planner turns explicit subtasks into a dependency graph, validates missing
