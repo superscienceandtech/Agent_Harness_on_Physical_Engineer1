@@ -49,8 +49,8 @@ pass their local action simulators. Their task orders reproduce across 20 input
 rotations. Blocks plan lengths match a breadth-first shortest-plan baseline;
 the injected dependency fault also documents guarded recovery. Results and
 limits are in `docs/evaluation_report.md`. The mock runtime handoff contract is in
-`docs/runtime_integration.md`; the team's actual runtime is not present for
-end-to-end integration.
+`docs/runtime_integration.md`; the local component workflow is described in
+[integration/README.md](integration/README.md).
 
 ## Start on Windows
 
@@ -99,9 +99,8 @@ PlanStep(step_number=2, task_id="report.write", description="Write the report",
 Dependency edges point from prerequisite to dependent task. Independent tasks
 are ordered by their task IDs, so the same input always yields the same plan.
 
-## Next milestones
+## Final handover
 
-1. Confirm this proposed runtime contract with Yousuf.
-2. Add more public Logistics instances and a shortest-plan baseline.
-3. Integrate with the runtime/verifier when that code is available; profile
-   end-to-end steps and latency.
+See [Rini's milestone evidence](docs/rini_final_handover.md) and
+[contract review](integration/CONTRACT_REVIEW.md) for the candidate integration,
+remaining owner decisions and freeze guidance.

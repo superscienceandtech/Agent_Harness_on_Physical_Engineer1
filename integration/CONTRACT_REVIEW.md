@@ -9,8 +9,10 @@ Status: proposed. No component owner approval has been recorded in this file.
   `b6eb1f13686d0bec07cf64d9fbdaf7354745873f`.
 - Candidate verifier: Engineer2 `develop` at
   `6910ff4ffefafdb549475351ef3852e3f54b043a`.
-- Five public Blocks cases completed through the local component workflow.
-  Results are in `reports/blocks_component_integration.json`.
+- Five public Blocks and two public Logistics cases completed through the local
+  component workflow.
+  Results are in `reports/blocks_component_integration.json` and
+  `reports/logistics_component_integration.json`.
 - The local integration suite covers success, rejected structure, failed
   criteria, corrupted effects, cancellation, and deadline handling.
 
