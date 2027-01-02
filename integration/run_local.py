@@ -12,6 +12,7 @@ def main() -> int:
     parser.add_argument("--runtime-src", required=True, type=Path)
     parser.add_argument("--verifier-root", required=True, type=Path)
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--resume-demo", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     for path in (root, args.runtime_src, args.verifier_root):
@@ -24,6 +25,15 @@ def main() -> int:
             str(root / "integration"), pattern="check_*.py"
         )
         return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
+
+    if args.resume_demo:
+        from integration.resume_workflow import run_resume_demo
+
+        result = run_resume_demo()
+        print(json.dumps(result, indent=2))
+        return 0 if (result["resumed_state"] == "done" and result["final_value"] == 18
+                     and result["executed_after_resume"] == ["resume.double"]
+                     and result["attempt_counts"].get("resume.double") == 2) else 1
 
     from ple_runtime.ids import RunContext
     from ple_runtime.lifecycle import TaskRun

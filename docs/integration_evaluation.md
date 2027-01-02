@@ -39,5 +39,6 @@ raw files for the latest measurements.
 - Expand benchmark coverage as required by the team. The current cases use
   manually translated actions and do not constitute a full IPC run.
 
-PR #3 remains subject to team review. No approval or merge is implied by these
-local results.
+The planner integration is shared in
+[PR #12](https://github.com/superscienceandtech/Agent_Harness_on_Physical_Engineer1/pull/12).
+No approval or merge is implied by these local results.

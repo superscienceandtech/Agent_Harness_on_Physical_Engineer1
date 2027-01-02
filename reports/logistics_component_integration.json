@@ -1,0 +1,28 @@
+{
+  "scope": "Local component run on manually translated public Logistics cases",
+  "timing": "Includes plan checking, execution, and state verification on this machine",
+  "cases": [
+    {
+      "case_id": "ipc1998_logistics_instance_1",
+      "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-1998/domains/logistics-round-2-strips/instances/instance-1.pddl",
+      "runtime_state": "done",
+      "plan_check_status": "PASS",
+      "execution_status": "completed",
+      "executed_steps": 13,
+      "goal_reached": true,
+      "component_elapsed_us": 1596.2,
+      "passed": true
+    },
+    {
+      "case_id": "ipc1998_logistics_instance_2",
+      "source_problem": "https://github.com/potassco/pddl-instances/blob/master/ipc-1998/domains/logistics-round-2-strips/instances/instance-2.pddl",
+      "runtime_state": "done",
+      "plan_check_status": "PASS",
+      "execution_status": "completed",
+      "executed_steps": 25,
+      "goal_reached": true,
+      "component_elapsed_us": 1505.7,
+      "passed": true
+    }
+  ]
+}

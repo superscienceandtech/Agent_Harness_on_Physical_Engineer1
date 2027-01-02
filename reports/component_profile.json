@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2027-01-01T16:17:21+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "warmups_per_case": 3,
+  "scope": "Local workflow wall time including setup, checking, simulation and verification; no network",
+  "cases": [
+    {
+      "case_id": "ipc2000_blocks_instance_1",
+      "runs": 20,
+      "step_count_min": 6,
+      "step_count_max": 6,
+      "median_us": 338.45,
+      "p95_us": 407.2,
+      "all_passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_3",
+      "runs": 20,
+      "step_count_min": 6,
+      "step_count_max": 6,
+      "median_us": 336.7,
+      "p95_us": 349.5,
+      "all_passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_2",
+      "runs": 20,
+      "step_count_min": 10,
+      "step_count_max": 10,
+      "median_us": 478.0,
+      "p95_us": 579.6,
+      "all_passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_4",
+      "runs": 20,
+      "step_count_min": 12,
+      "step_count_max": 12,
+      "median_us": 550.95,
+      "p95_us": 713.7,
+      "all_passed": true
+    },
+    {
+      "case_id": "ipc2000_blocks_instance_5",
+      "runs": 20,
+      "step_count_min": 10,
+      "step_count_max": 10,
+      "median_us": 473.8,
+      "p95_us": 511.5,
+      "all_passed": true
+    },
+    {
+      "case_id": "ipc1998_logistics_instance_1",
+      "runs": 20,
+      "step_count_min": 13,
+      "step_count_max": 13,
+      "median_us": 597.75,
+      "p95_us": 646.4,
+      "all_passed": true
+    },
+    {
+      "case_id": "ipc1998_logistics_instance_2",
+      "runs": 20,
+      "step_count_min": 25,
+      "step_count_max": 25,
+      "median_us": 1016.75,
+      "p95_us": 1076.0,
+      "all_passed": true
+    }
+  ]
+}

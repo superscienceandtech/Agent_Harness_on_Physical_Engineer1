@@ -33,6 +33,28 @@ failed criteria blocking dependent tasks, structural rejection, cancellation,
 and deadlines. Cancellation and deadline checks are cooperative between
 callbacks; a callback must return before the runtime can observe them.
 
+To run the manually translated public Blocks workflows through the same runtime
+and candidate plan checker, use
+
+```powershell
+python integration/run_blocks.py --runtime-src ../runtime/rafi/src --verifier-root ../verifier/verification --output reports/blocks_component_integration.json
+```
+
+The local Blocks simulator executes each action. A separate transition
+calculation checks its observed state change, and the final goal is checked.
+Results are recorded in `reports/blocks_component_integration.json`. These are
+component runs on a local simulator, not a live host deployment.
+
+Run the two translated Logistics cases through the same components with
+
+```powershell
+python integration/run_logistics.py --runtime-src ../runtime/rafi/src --verifier-root ../verifier/verification --output reports/logistics_component_integration.json
+```
+
+The Logistics workflow independently checks observed effects for each action.
+Both workflows include a corrupted-effect regression case. The test command
+above discovers these checks as well.
+
 ## Integration handover
 
 The adapter is a local candidate and does not change the runtime or verifier
@@ -40,3 +62,5 @@ repositories. The host must supply domain execution and criterion evidence.
 Confirm the contract with the component owners, then run a representative
 workflow with the approved components and measure end-to-end latency. The local
 example does not establish production readiness.
+
+The proposed decisions and evidence are listed in [contract review](CONTRACT_REVIEW.md).

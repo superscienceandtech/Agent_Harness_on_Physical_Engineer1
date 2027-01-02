@@ -10,7 +10,8 @@ from typing import Any
 from ple_runtime.lifecycle import DeadlineExceeded, TaskCancelled, TaskRun
 from ple_runtime.schemas import TaskState
 
-from .planner import PlanStep, Task, build_plan
+from .planner import BoundedReplanner, PlanStep, PlanningError, Task, build_plan
+from .run_checkpoint import EvidenceVerifier, restore_checkpoint
 from .runtime_adapter import run_plan
 
 
@@ -21,6 +22,10 @@ def run_integrated(
     check_plan: Callable[[dict[str, Any]], Mapping[str, Any]],
     execute: Callable[[PlanStep], Any],
     verify: Callable[[PlanStep, Any], Mapping[str, bool]],
+    checkpoint: Mapping[str, Any] | None = None,
+    plan_revision: int = 1,
+    verify_checkpoint: EvidenceVerifier | None = None,
+    replanner: BoundedReplanner | None = None,
 ) -> dict[str, Any]:
     """Run a plan under the runtime deadline and check its structure first.
 
@@ -64,8 +69,25 @@ def run_integrated(
         if structural_report.get("status") != "PASS":
             run.finish(TaskState.FAILED, "plan structure did not pass verification")
         else:
+            completed = ()
+            if checkpoint is not None:
+                if verify_checkpoint is None:
+                    raise PlanningError("checkpoint evidence verifier is required")
+
+                def guarded_checkpoint(step, refs):
+                    run.check()
+                    decisions = verify_checkpoint(step, refs)
+                    run.check()
+                    return decisions
+
+                completed = restore_checkpoint(
+                    checkpoint, plan=plan, run_id=run.ctx.run_id,
+                    revision=plan_revision, verify=guarded_checkpoint,
+                )
+                run.check()
             execution_report = run_plan(
-                tasks, execute=guarded_execute, verify=guarded_verify
+                tasks, execute=guarded_execute, verify=guarded_verify,
+                resume_completed_task_ids=completed, replanner=replanner,
             ).to_dict()
             # run_plan captures callback errors. Check again to preserve the
             # runtime's cancellation and timeout states.
